@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6f1">
+<meta name="description" content="3D 互動沙漏桌上小物：實木框架、華麗玻璃瓶身，可旋轉視角、設定時間，支援手機觸控與鍵盤操作。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%8F%B3%3C/text%3E%3C/svg%3E">
+<title>3D 沙漏計時 · 桌上小物</title>
+<style>
+:root{
+  --bg:#fbf6f1; --bg2:#f6ece6; --card:#fffdfa; --ink:#3a2f2a; --muted:#6f6058;
+  --line:#e8dbd1; --accent:#c9657a; --accent-soft:#f7e3e7; --chip:#fff;
+}
+body.hc{
+  --bg:#fff; --bg2:#fff; --card:#fff; --ink:#000; --muted:#1a1a1a;
+  --line:#000; --accent:#a0002e; --accent-soft:#ffe0e8; --chip:#fff;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);
+  font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 10% 6%, rgba(240,190,200,.28) 0 110px, transparent 260px),
+    radial-gradient(circle at 94% 92%, rgba(240,190,200,.2) 0 140px, transparent 300px),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh;
+}
+body.hc{background:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{margin:0;font-size:1.55rem;letter-spacing:.06em}
+h1 small{display:block;font-size:.84rem;font-weight:500;color:var(--muted);letter-spacing:.02em;margin-top:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid>*{min-width:0}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(120,80,60,.07)}
+body.hc .card{box-shadow:none;border-width:2px}
+.card h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--accent)}
+
+.timeRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.time{font-size:clamp(2.6rem,10vw,4rem);font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;line-height:1;cursor:ns-resize;user-select:none;-webkit-user-select:none;border-radius:10px;padding:2px 6px}
+.time:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sub{font-size:.9rem;color:var(--muted);margin-top:6px}
+.prog{height:8px;border-radius:4px;background:#f1e8e1;border:1px solid var(--line);overflow:hidden;margin:8px 0 10px}
+body.hc .prog{background:#fff}
+#progFill{height:100%;width:0;background:var(--accent);border-radius:4px}
+
+.stage{position:relative}
+canvas{display:block;width:100%;border-radius:12px;background:transparent}
+#hg{cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hg.dragging{cursor:grabbing}
+#hg:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.nogl{display:none;padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;line-height:1.7}
+.viewTag{position:absolute;right:8px;bottom:8px;font-size:.72rem;color:var(--muted);background:rgba(255,253,250,.8);border:1px solid var(--line);border-radius:999px;padding:2px 8px;pointer-events:none}
+
+button{
+  font:inherit;font-size:.92rem;padding:8px 14px;min-height:40px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:var(--chip);color:var(--ink);transition:background .15s,border-color .15s,color .15s,transform .08s;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary,button[aria-pressed="true"].chip{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover,button[aria-pressed="true"].chip:hover{color:#fff;filter:brightness(1.06)}
+body.hc button{border:2px solid #000}
+@media (hover:none){
+  button:hover{border-color:var(--line);color:var(--ink)}
+  button.primary:hover,button[aria-pressed="true"].chip:hover{color:#fff;border-color:var(--accent)}
+}
+.mainBtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}
+.mainBtns button{min-height:48px;font-size:1rem;font-weight:600}
+.iconBtn{min-height:36px;padding:6px 12px;font-size:.85rem}
+.hint{font-size:.82rem;color:var(--muted);margin:10px 2px 0;line-height:1.6}
+.only-coarse{display:none}
+@media (pointer:coarse){.only-fine{display:none}.only-coarse{display:inline}}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip{min-width:64px}
+.custom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:6px;position:relative}
+.stepper .lab{position:absolute;top:-9px;left:12px;background:var(--card);padding:0 6px;font-size:.75rem;color:var(--muted)}
+.stepper button{min-height:40px;padding:0;font-size:1.2rem;font-weight:700;border-radius:10px}
+.stepper input{width:100%;min-width:0;text-align:center;font:inherit;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;border:none;background:transparent;color:var(--ink);padding:4px 0;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.note{font-size:.8rem;color:var(--muted);margin:10px 2px 0;min-height:1.2em}
+.note.warn{color:var(--accent);font-weight:600}
+.subh{font-size:.8rem;color:var(--muted);margin:2px 2px 6px;letter-spacing:.06em}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sw{display:flex;align-items:center;gap:6px}
+.sw i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:.9rem}
+.checks label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:36px}
+.checks input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.checks label.off{opacity:.5;cursor:not-allowed}
+.viewRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:10px;font-size:.9rem}
+.viewRow label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:36px}
+.viewRow input{accent-color:var(--accent);width:18px;height:18px}
+.help{margin:0;padding-left:18px;font-size:.86rem;line-height:1.7}
+kbd{font-family:inherit;font-size:.78rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--ink)}
+footer{margin-top:16px;font-size:.78rem;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (pointer:coarse){
+  button{min-height:44px;font-size:.96rem}
+  .iconBtn{min-height:44px}
+  .stepper{grid-template-columns:48px minmax(0,1fr) 48px}
+  .stepper button{min-height:48px}
+  .stepper input{min-height:44px}
+  .checks label,.viewRow label{min-height:44px}
+  .checks input,.viewRow input{width:22px;height:22px}
+}
+@media (max-width:560px){
+  h1{font-size:1.28rem}
+  .card{padding:12px 10px;border-radius:14px}
+  .checks{grid-template-columns:1fr}
+  .chips .chip{flex:1 1 calc(33.3% - 6px);min-width:0}
+}
+
+body.focus{overflow:hidden}
+body.focus header,body.focus aside,body.focus footer,body.focus .hint{display:none}
+body.focus #stageCard{position:fixed;inset:0;z-index:40;border-radius:0;border:none;display:flex;flex-direction:column;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:linear-gradient(180deg,var(--bg),var(--bg2))}
+body.focus #stageCard>*{width:100%;max-width:620px;margin-left:auto;margin-right:auto}
+@media (orientation:landscape) and (max-height:500px){
+  body.focus .time{font-size:2rem}
+  body.focus .sub{margin-top:2px;font-size:.8rem}
+  body.focus .prog{margin:4px auto 6px}
+  body.focus .mainBtns{margin-top:6px}
+  body.focus .mainBtns button{min-height:40px}
+}
+@media (prefers-reduced-motion:reduce){ button{transition:none} button:active{transform:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>3D 沙漏計時 · 桌上小物<small>3D Hourglass Timer Desk Toy</small></h1>
+    <button type="button" id="hcBtn" class="iconBtn" aria-pressed="false">高對比模式</button>
+  </header>
+
+  <div class="grid">
+    <section class="card" id="stageCard" aria-label="沙漏">
+      <div class="timeRow">
+        <div>
+          <div id="timeDisp" class="time" tabindex="0" title="滾輪：±1 分鐘（Shift：±5 秒）" aria-label="剩餘時間">05:00</div>
+          <div class="sub"><span id="stateTxt">準備就緒</span>　<span id="endTxt"></span></div>
+        </div>
+        <button type="button" id="focusBtn" class="iconBtn" aria-pressed="false">專注模式</button>
+      </div>
+      <div class="prog" aria-hidden="true"><div id="progFill"></div></div>
+      <div class="stage">
+        <canvas id="hg" tabindex="0" role="button" aria-label="3D 沙漏：拖曳可旋轉視角；點一下開始，計時中點一下翻轉"></canvas>
+        <div class="nogl" id="nogl">此瀏覽器或裝置未啟用 WebGL，無法顯示 3D 沙漏。<br>計時功能仍可正常使用。</div>
+        <span class="viewTag" id="viewTag" aria-hidden="true">3D</span>
+      </div>
+      <div class="mainBtns">
+        <button type="button" id="startBtn" class="primary">▶ 開始</button>
+        <button type="button" id="flipBtn">⟲ 翻轉</button>
+        <button type="button" id="resetBtn">↺ 重設</button>
+      </div>
+      <p class="hint">
+        <span class="only-fine">🖱 拖曳沙漏可 360° 旋轉視角；點一下：開始／翻轉。快捷鍵 <kbd>Space</kbd> 開始/暫停、<kbd>F</kbd> 翻轉、<kbd>R</kbd> 重設、<kbd>↑</kbd><kbd>↓</kbd> ±1 分、<kbd>←</kbd><kbd>→</kbd> ±5 秒（聚焦沙漏時改為旋轉視角）、<kbd>Esc</kbd> 離開專注模式。</span>
+        <span class="only-coarse">👆 左右滑動沙漏可旋轉視角；點一下開始，計時中再點一下會翻轉。按住 ＋／− 可連續調整時間。</span>
+      </p>
+      <div id="sr" class="sr" aria-live="assertive"></div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>設定時間</h2>
+        <div class="chips" role="group" aria-label="常用時間">
+          <button type="button" class="chip" data-sec="30">30 秒</button>
+          <button type="button" class="chip" data-sec="60">1 分</button>
+          <button type="button" class="chip" data-sec="180">3 分</button>
+          <button type="button" class="chip" data-sec="300">5 分</button>
+          <button type="button" class="chip" data-sec="600">10 分</button>
+          <button type="button" class="chip" data-sec="900">15 分</button>
+          <button type="button" class="chip" data-sec="1500">25 分</button>
+          <button type="button" class="chip" data-sec="1800">30 分</button>
+          <button type="button" class="chip" data-sec="3600">60 分</button>
+        </div>
+        <div class="custom">
+          <div class="stepper"><span class="lab">分鐘</span>
+            <button type="button" class="st" data-t="m" data-d="-1" aria-label="減少 1 分鐘">−</button>
+            <input id="minIn" type="number" inputmode="numeric" min="0" max="99" value="5" aria-label="分鐘">
+            <button type="button" class="st" data-t="m" data-d="1" aria-label="增加 1 分鐘">＋</button>
+          </div>
+          <div class="stepper"><span class="lab">秒</span>
+            <button type="button" class="st" data-t="s" data-d="-5" aria-label="減少 5 秒">−</button>
+            <input id="secIn" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="秒">
+            <button type="button" class="st" data-t="s" data-d="5" aria-label="增加 5 秒">＋</button>
+          </div>
+        </div>
+        <p class="note" id="setNote">可設定 5 秒至 99 分 59 秒。</p>
+      </section>
+
+      <section class="card">
+        <h2>外觀與提醒</h2>
+        <div class="subh">視角</div>
+        <div class="viewRow">
+          <label><input type="checkbox" id="spinIn"> 自動緩慢旋轉</label>
+          <button type="button" id="viewBtn" class="iconBtn">重設視角</button>
+        </div>
+        <div class="subh">木材</div>
+        <div class="swatches" role="group" aria-label="木材">
+          <button type="button" class="chip sw" data-wood="walnut"><i style="background:linear-gradient(135deg,#7a5236,#4a2e1c)"></i>胡桃木</button>
+          <button type="button" class="chip sw" data-wood="cherry"><i style="background:linear-gradient(135deg,#b0663f,#6e341d)"></i>櫻桃木</button>
+          <button type="button" class="chip sw" data-wood="teak"><i style="background:linear-gradient(135deg,#c08a4e,#80552a)"></i>柚木</button>
+          <button type="button" class="chip sw" data-wood="ebony"><i style="background:linear-gradient(135deg,#4a3a32,#1c1411)"></i>黑檀木</button>
+        </div>
+        <div class="subh">沙色</div>
+        <div class="swatches" role="group" aria-label="沙子顏色">
+          <button type="button" class="chip sw" data-theme="gold"><i style="background:#e2bb72"></i>金沙</button>
+          <button type="button" class="chip sw" data-theme="sakura"><i style="background:#eeaabd"></i>櫻粉</button>
+          <button type="button" class="chip sw" data-theme="sea"><i style="background:#8db8e0"></i>海藍</button>
+          <button type="button" class="chip sw" data-theme="matcha"><i style="background:#a9c47f"></i>抹茶</button>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="soundIn"> 結束音效</label>
+          <label id="vibLab"><input type="checkbox" id="vibIn"> 結束震動</label>
+          <label><input type="checkbox" id="loopIn"> 自動翻轉循環</label>
+          <label id="wakeLab"><input type="checkbox" id="wakeIn"> 螢幕保持常亮</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>使用方式</h2>
+        <ul class="help">
+          <li><b>旋轉視角</b>：拖曳沙漏（手機左右滑動）可從各角度欣賞，放開後會帶慣性。</li>
+          <li><b>開始</b>：點沙漏或按「開始」，沙子開始往下流。</li>
+          <li><b>翻轉</b>：沙漏會被提起翻轉，上下沙量互換，剩餘時間＝原本已流過的時間。</li>
+          <li><b>暫停</b>：沙流停止，畫面保留目前沙量。</li>
+          <li><b>設定記憶</b>：時間、木材、沙色、視角旋轉與提醒選項會自動記住。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    說明：3D 畫面以 WebGL 即時繪製，沙粒流動為視覺示意，時間以瀏覽器時鐘計算。分頁在背景或裝置休眠時，瀏覽器可能延後音效與震動；需要精準或安全相關計時時，請使用專用計時器。
+  </footer>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI*2;
+  const store = {
+    get(k,d){ try{ const v = localStorage.getItem('hourglass3d-'+k); return v===null ? d : JSON.parse(v); }catch(_){ return d; } },
+    set(k,v){ try{ localStorage.setItem('hourglass3d-'+k, JSON.stringify(v)); }catch(_){} }
+  };
+  const THEMES = {
+    gold:  ['#e7c27d','#d1a050','#f3dca8','#b98a3c'],
+    sakura:['#f2b8c6','#e297ab','#f9d7df','#cf7f95'],
+    sea:   ['#9cc3e6','#78a7d4','#c8e0f3','#5d8cbc'],
+    matcha:['#b7cf8f','#98b66b','#d5e5b8','#7c9c52']
+  };
+  const WOODS = {           // 底色, 深紋, 亮紋, 陰影
+    walnut:['#6b4429','#3b2314','#8f6440','#24150b'],
+    cherry:['#8e4a2b','#572613','#b56a42','#3a170a'],
+    teak:  ['#a87440','#6e4520','#cf9a5e','#4a2c12'],
+    ebony: ['#3a2c25','#15100d','#5a473c','#0b0806']
+  };
+  const hex3 = h => [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
+  const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+  const MIN_S = 5, MAX_S = 99*60+59;
+  const now = () => performance.now();
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const S = {
+    total: clamp(+store.get('total',300) || 300, MIN_S, MAX_S)*1000,
+    elapsed:0, anchor:0, state:'ready',
+    flipping:false, flipT0:0, rot:0, lift:0,
+    theme: THEMES[store.get('theme','gold')] ? store.get('theme','gold') : 'gold',
+    wood:  WOODS[store.get('wood','walnut')] ? store.get('wood','walnut') : 'walnut',
+    sound: !!store.get('sound',true), vib: !!store.get('vib',true), loop: !!store.get('loop',false),
+    spin: !!store.get('spin',false),
+    doneTO:0, loopTO:0, wakeLock:null, settle:null, frozen:null
+  };
+  const elapsedNow = () => S.state==='running' ? Math.min(S.total, S.elapsed + now() - S.anchor) : S.elapsed;
+
+  /* ================= 瓶身輪廓與體積（世界座標：Hg＝1） ================= */
+  const NR = 0.055;
+  const prof = u => Math.pow(Math.sin(Math.PI*0.92*clamp(u,0,1)), 0.7);
+  const rel  = u => NR + (1-NR)*prof(u);
+  const NT = 600, CT = new Float64Array(NT+1);
+  for(let k=1;k<=NT;k++){ const u=(k-0.5)/NT, r=rel(u); CT[k] = CT[k-1] + r*r/NT; }
+  const Cat = u => { const x = clamp(u,0,1)*NT, i = Math.floor(x); return i>=NT ? CT[NT] : CT[i] + (CT[i+1]-CT[i])*(x-i); };
+  const Cinv = v => { let lo=0, hi=NT; v = clamp(v,0,CT[NT]);
+    while(hi-lo>1){ const m=(lo+hi)>>1; if(CT[m] < v) lo=m; else hi=m; }
+    const d = CT[hi]-CT[lo]; return (lo + (d>0 ? (v-CT[lo])/d : 0))/NT; };
+  const UF = 0.7, VS = Cat(UF), V1 = CT[NT];
+
+  const G = {Hg:1, R:0.66, capH:0.3, foot:0.1};
+  G.n = G.R*NR; G.B = G.R*1.36; G.Pc = G.R*1.08;
+  const w = u => G.R*rel(u);
+
+  // 玻璃內壁半徑表（依離瓶頸距離 d）
+  const WN = 240, WD = new Float64Array(WN+1);
+  for(let i=0;i<=WN;i++) WD[i] = w(i/WN)*0.972;
+  let iMax = 0; for(let i=1;i<=WN;i++) if(WD[i] > WD[iMax]) iMax = i;
+  function dlo(r){
+    if(r <= WD[0]) return 0;
+    if(r > WD[iMax]) return null;
+    for(let i=1;i<=iMax;i++) if(WD[i] >= r){ const t=(r-WD[i-1])/(WD[i]-WD[i-1]); return (i-1+t)/WN*G.Hg; }
+    return iMax/WN*G.Hg;
+  }
+  function dhi(r){
+    if(r <= WD[WN]) return G.Hg;
+    for(let i=WN-1;i>=iMax;i--) if(WD[i] >= r){ const t=(r-WD[i+1])/(WD[i]-WD[i+1]); return (i+1-t)/WN*G.Hg; }
+    return iMax/WN*G.Hg;
+  }
+
+  /* ================= 沙的形狀（與 2D 版相同的描述，單位改為世界座標） ================= */
+  const bell = r => { const t = Math.abs(r)/(G.R*0.85); return t < 1 ? Math.pow(1-t, 1.5) : 0; };
+  function settledSpecs(f){
+    const {Hg,R,n} = G;
+    const ut = Cinv(VS*(1-f));
+    const dip = Math.min(ut*Hg*0.45, R*0.22) * Math.min(1, f*8);
+    const top = f < 0.9995 ? {dN:-0.02, bN:0, dF:ut*Hg + dip*0.25, bF:dip*1.25} : {dN:-0.02, bN:0, dF:-0.02, bF:0};
+    const yB = Cinv(V1 - VS*f)*Hg;
+    const m = Math.min((Hg - yB)*0.9 + 0.025, R*0.38) * Math.min(1, f*10);
+    const edge = yB + m*0.4, pk = Math.max(yB - m*0.6, n*4);
+    const bot = f > 0.0005 ? {dN:edge, bN:Math.max(0, edge - pk), dF:Hg+0.02, bF:0} : {dN:Hg+0.02, bN:0, dF:Hg+0.02, bF:0};
+    return {top, bot};
+  }
+  const toV = d => Cat(d/G.Hg), fromV = v => Cinv(v)*G.Hg;
+  const smooth = k => k*k*(3 - 2*k);
+  function slabMix(a, b, k, lead){
+    const st = smooth(k), stretch = 0.3*Math.sin(Math.PI*k);
+    const vaN = toV(a.dN), vaF = toV(a.dF), vbN = toV(b.dN), vbF = toV(b.dF);
+    const V = (vaF - vaN)*(1-k) + (vbF - vbN)*k;
+    let dN, dF;
+    if(lead === 'N'){
+      dN = a.dN + (b.dN - a.dN)*k;
+      dF = fromV(Math.min(V1, toV(dN) + V*(1+stretch))) + (a.dF - fromV(vaF))*(1-k) + (b.dF - fromV(vbF))*k;
+    } else {
+      dF = a.dF + (b.dF - a.dF)*k;
+      dN = fromV(Math.max(0, toV(dF) - V*(1+stretch))) + (a.dN - fromV(vaN))*(1-k) + (b.dN - fromV(vbN))*k;
+    }
+    const lb = G.R*0.14*Math.sin(Math.PI*k);
+    return {dN, dF, bN:a.bN + (b.bN-a.bN)*st + (lead==='N' ? lb : 0), bF:a.bF + (b.bF-a.bF)*st - (lead==='F' ? lb : 0)};
+  }
+  let lastSpecs = null;
+  function currentSpecs(f){
+    if(S.flipping && S.frozen) return S.frozen;
+    const tgt = settledSpecs(f);
+    if(!S.settle) return tgt;
+    const t = (now() - S.settle.t0)/1000, a = S.settle.from;
+    const frac = (d0, d1, g) => { const D = Math.max(Math.abs(d1 - d0), 0.03); return Math.min(1, 0.5*g*t*t/D); };
+    const kT = frac(a.top.dN, tgt.top.dN, 4.2*G.Hg);
+    const kB = frac(a.bot.dF, tgt.bot.dF, 6*G.Hg);
+    S.settle.kT = kT; S.settle.kB = kB;
+    if(kT >= 1 && kB >= 1){ S.settle = null; return tgt; }
+    return {top:slabMix(a.top, tgt.top, kT, 'N'), bot:slabMix(a.bot, tgt.bot, kB, 'F')};
+  }
+  // 沙團剖面（r, d）：下緣往外、再沿上緣往內，形成封閉輪廓後做旋轉體
+  function slabLoop(s){
+    const rMax = WD[iMax], K = 46, lo = [], hi = [];
+    const near = r => Math.max(s.dN - s.bN*bell(r), 0);
+    const far  = r => Math.min(s.dF - s.bF*bell(r), G.Hg);
+    const span = r => { const a = dlo(r); if(a === null) return null; const b = dhi(r);
+      const L = Math.max(near(r), a), U = Math.min(far(r), b); return U > L + 1e-4 ? [L,U] : null; };
+    let rPrev = 0;
+    for(let k=0;k<=K;k++){
+      const r = rMax*k/K, sp = span(r);
+      if(!sp){
+        if(k === 0) return null;
+        let a = rPrev, b = r;
+        for(let it=0; it<14; it++){ const m=(a+b)/2; if(span(m)) a=m; else b=m; }
+        const sa = span(a); if(sa && a > rPrev + 1e-5){ lo.push([a, sa[0]]); hi.push([a, sa[1]]); }
+        break;
+      }
+      lo.push([r, sp[0]]); hi.push([r, sp[1]]); rPrev = r;
+    }
+    if(lo.length < 2) return null;
+    const m = lo[lo.length-1];
+    lo[lo.length-1] = [m[0], m[1]]; hi[hi.length-1] = [m[0], hi[hi.length-1][1]];
+    return lo.concat(hi.reverse());
+  }
+
+  /* ================= 幾何建構 ================= */
+  const Geo = () => ({p:[], n:[], t:[], i:[]});
+  function lathe(g, prof, seg, o){
+    o = o || {};
+    const P = prof.length, base = g.p.length/3, ur = o.ur || 1, ox = o.cx || 0, oz = o.cz || 0;
+    const nrm = [];
+    for(let k=0;k<P;k++){
+      const a = prof[Math.max(0,k-1)], b = prof[Math.min(P-1,k+1)];
+      const dr = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dr,dy) || 1;
+      nrm.push([dy/L, -dr/L]);
+    }
+    const acc = [0];
+    for(let k=1;k<P;k++) acc.push(acc[k-1] + Math.hypot(prof[k][0]-prof[k-1][0], prof[k][1]-prof[k-1][1]));
+    for(let j=0;j<=seg;j++){
+      const th = j/seg*TAU, c = Math.cos(th), s = Math.sin(th);
+      for(let k=0;k<P;k++){
+        const r = prof[k][0], y = prof[k][1];
+        let u = j/seg*ur, v = o.vArr ? o.vArr[k] : (o.vY ? y*o.vY : acc[k]*(o.vs || 1));
+        if(o.swap){ const tt = u; u = v; v = tt; }
+        g.p.push(ox + r*c, y, oz + r*s); g.n.push(nrm[k][0]*c, nrm[k][1], nrm[k][0]*s); g.t.push(u, v);
+      }
+    }
+    for(let j=0;j<seg;j++) for(let k=0;k<P-1;k++){
+      const a = base + j*P + k, b = base + (j+1)*P + k;
+      g.i.push(a, a+1, b, b, a+1, b+1);
+    }
+  }
+  function box(g, cx,cy,cz, hx,hy,hz, s){
+    s = s || 0.8; const h = [hx,hy,hz], c = [cx,cy,cz];
+    for(let a=0;a<3;a++) for(const sg of [-1,1]){
+      const b = (a+1)%3, d = (a+2)%3, base = g.p.length/3;
+      for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+        const p = [0,0,0]; p[a] = c[a] + sg*h[a]; p[b] = c[b] + i*h[b]; p[d] = c[d] + j*h[d];
+        const nn = [0,0,0]; nn[a] = sg;
+        g.p.push(p[0],p[1],p[2]); g.n.push(nn[0],nn[1],nn[2]);
+        if(a===1) g.t.push(p[0]*s, p[2]*s); else if(a===2) g.t.push(p[0]*s, p[1]*s); else g.t.push(p[2]*s, p[1]*s);
+      }
+      g.i.push(base,base+1,base+2, base,base+2,base+3);
+    }
+  }
+  function loftSq(g, rings, s){
+    s = s || 0.8;
+    for(const [ox,oz] of [[0,1],[0,-1],[1,0],[-1,0]]){
+      for(let i=0;i<rings.length-1;i++){
+        const [h0,y0] = rings[i], [h1,y1] = rings[i+1];
+        const dh = h1-h0, dy = y1-y0, L = Math.hypot(dh,dy) || 1, nh = dy/L, ny = -dh/L;
+        const base = g.p.length/3;
+        for(const [hh,yy] of [[h0,y0],[h1,y1]]) for(const e of [-1,1]){
+          const x = ox*hh - oz*e*hh, z = oz*hh + ox*e*hh;
+          g.p.push(x,yy,z); g.n.push(ox*nh, ny, oz*nh);
+          const along = ox !== 0 ? z : x, across = Math.abs(ny) > 0.7 ? (ox !== 0 ? x : z) : yy;
+          g.t.push(along*s, across*s);
+        }
+        g.i.push(base,base+1,base+3, base,base+3,base+2);
+      }
+    }
+    for(const [k,ny] of [[rings.length-1,1],[0,-1]]){
+      const [h,y] = rings[k], base = g.p.length/3;
+      for(const [x,z] of [[-h,-h],[h,-h],[h,h],[-h,h]]){ g.p.push(x,y,z); g.n.push(0,ny,0); g.t.push(x*s, z*s); }
+      g.i.push(base,base+1,base+2, base,base+2,base+3);
+    }
+  }
+  function sphere(g, cx,cy,cz, rx,ry,rz, seg){
+    seg = seg || 12; const rows = Math.max(4, seg>>1), base = g.p.length/3;
+    for(let i=0;i<=rows;i++){
+      const th = i/rows*Math.PI, st = Math.sin(th), ct = Math.cos(th);
+      for(let j=0;j<=seg;j++){
+        const ph = j/seg*TAU, x = st*Math.cos(ph), y = ct, z = st*Math.sin(ph);
+        g.p.push(cx+x*rx, cy+y*ry, cz+z*rz);
+        const nx = x/rx, ny = y/ry, nz = z/rz, L = Math.hypot(nx,ny,nz) || 1;
+        g.n.push(nx/L, ny/L, nz/L); g.t.push(j/seg*0.6 + cx, i/rows*0.3 + cy);
+      }
+    }
+    for(let i=0;i<rows;i++) for(let j=0;j<seg;j++){
+      const a = base + i*(seg+1) + j, b = a + seg + 1;
+      g.i.push(a,b,a+1, a+1,b,b+1);
+    }
+  }
+  function torus(g, cx,cy,cz, Rr, rr, s1, s2){
+    s1 = s1 || 32; s2 = s2 || 8; const base = g.p.length/3;
+    for(let i=0;i<=s1;i++){
+      const ph = i/s1*TAU, cp = Math.cos(ph), sp = Math.sin(ph);
+      for(let j=0;j<=s2;j++){
+        const th = j/s2*TAU, c = Math.cos(th), s = Math.sin(th);
+        g.p.push(cx + (Rr+rr*c)*cp, cy + rr*s, cz + (Rr+rr*c)*sp);
+        g.n.push(c*cp, s, c*sp); g.t.push(i/s1, j/s2);
+      }
+    }
+    for(let i=0;i<s1;i++) for(let j=0;j<s2;j++){
+      const a = base + i*(s2+1) + j, b = a + s2 + 1;
+      g.i.push(a,b,a+1, a+1,b,b+1);
+    }
+  }
+  function mirrorY(g){
+    const P = g.p.length/3, I = g.i.length;
+    for(let k=0;k<P;k++){
+      g.p.push(g.p[3*k], -g.p[3*k+1], g.p[3*k+2]);
+      g.n.push(g.n[3*k], -g.n[3*k+1], g.n[3*k+2]);
+      g.t.push(g.t[2*k], g.t[2*k+1] + 0.37);
+    }
+    for(let k=0;k<I;k+=3) g.i.push(g.i[k]+P, g.i[k+2]+P, g.i[k+1]+P);
+  }
+
+  /* ================= 矩陣 ================= */
+  const M4 = {
+    I: () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1],
+    mul(a,b){ const o = new Array(16);
+      for(let c=0;c<4;c++) for(let r=0;r<4;r++){ let s=0; for(let k=0;k<4;k++) s += a[k*4+r]*b[c*4+k]; o[c*4+r] = s; }
+      return o; },
+    T: (x,y,z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1],
+    Sc: (x,y,z) => [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1],
+    Rz(a){ const c=Math.cos(a), s=Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; },
+    persp(f, asp, n, fa){ const t = 1/Math.tan(f/2); return [t/asp,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]; },
+    look(e, c, up){
+      let z = [e[0]-c[0], e[1]-c[1], e[2]-c[2]]; let L = Math.hypot(...z); z = z.map(v=>v/L);
+      let x = [up[1]*z[2]-up[2]*z[1], up[2]*z[0]-up[0]*z[2], up[0]*z[1]-up[1]*z[0]]; L = Math.hypot(...x); x = x.map(v=>v/L);
+      const y = [z[1]*x[2]-z[2]*x[1], z[2]*x[0]-z[0]*x[2], z[0]*x[1]-z[1]*x[0]];
+      const d = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+      return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -d(x,e),-d(y,e),-d(z,e),1];
+    },
+    nmat(m){
+      const a=m[0],b=m[1],c=m[2], d=m[4],e=m[5],f=m[6], g=m[8],h=m[9],i=m[10];
+      const C00=e*i-h*f, C01=-(b*i-h*c), C02=b*f-e*c, C10=-(d*i-g*f), C11=a*i-g*c, C12=-(a*f-d*c),
+            C20=d*h-g*e, C21=-(a*h-g*b), C22=a*e-d*b, det=a*C00+d*C01+g*C02 || 1;
+      return [C00/det,C10/det,C20/det, C01/det,C11/det,C21/det, C02/det,C12/det,C22/det];
+    }
+  };
+
+  /* ================= 材質貼圖 ================= */
+  function seeded(str){
+    let h = 2166136261; for(const ch of str){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => { h |= 0; h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function makeWoodCanvas(){
+    const T = 512, o = document.createElement('canvas'); o.width = o.height = T;
+    const x = o.getContext('2d'), [base, dark, light, deep] = WOODS[S.wood], rnd = seeded(S.wood);
+    x.fillStyle = base; x.fillRect(0,0,T,T);
+    for(let i=0;i<26;i++){
+      const y = rnd()*T, h = 10 + rnd()*44, col = rnd()<.55 ? light : dark, a = (rnd()*.45+.2);
+      for(const off of [-T,0,T]){
+        const g = x.createLinearGradient(0,y+off,0,y+off+h);
+        g.addColorStop(0, col+'00'); g.addColorStop(.5, col + Math.round(a*255).toString(16).padStart(2,'0')); g.addColorStop(1, col+'00');
+        x.fillStyle = g; x.fillRect(0,y+off,T,h);
+      }
+    }
+    const arch = (X, c0, wdt, amp) => amp*Math.exp(-((X-c0)*(X-c0))/(2*wdt*wdt));
+    for(let i=0;i<170;i++){
+      const y0 = rnd()*T, a = 1 + rnd()*4, k1 = 1 + (rnd()*3|0), k2 = 3 + (rnd()*5|0), ph = rnd()*6.28;
+      const c0 = rnd()*T, wdt = 40 + rnd()*80, amp = rnd()<.35 ? (rnd()*18 + 6) : 0;
+      x.strokeStyle = rnd()<.78 ? dark : (rnd()<.5 ? light : deep);
+      x.globalAlpha = .1 + rnd()*.4; x.lineWidth = .35 + rnd()*1.4;
+      for(const off of [-T,0,T]) for(const sh of [-T,0,T]){
+        x.beginPath();
+        for(let X=0; X<=T; X+=4){
+          const y = y0 + off + a*Math.sin(X/T*TAU*k1 + ph) + a*.35*Math.sin(X/T*TAU*k2 + ph*2) - arch(X+sh, c0, wdt, amp);
+          X ? x.lineTo(X,y) : x.moveTo(X,y);
+        }
+        x.stroke();
+      }
+    }
+    for(let i=0;i<1400;i++){ x.globalAlpha = .12 + rnd()*.28; x.fillStyle = rnd()<.85 ? deep : dark; x.fillRect(rnd()*T, rnd()*T, 2 + rnd()*7, .6 + rnd()*.4); }
+    for(let i=0;i<90;i++){ x.globalAlpha = .06 + rnd()*.1; x.fillStyle = light; x.fillRect(rnd()*T, rnd()*T, 4 + rnd()*10, 1.2 + rnd()*1.5); }
+    x.globalAlpha = 1;
+    return o;
+  }
+  // 玻璃蝕刻與金飾貼花（v：0＝瓶頸、1＝瓶口；水平方向繞瓶身重複 3 次）
+  function makeDecal(){
+    const Z = 1024, o = document.createElement('canvas'); o.width = o.height = Z;
+    const x = o.getContext('2d'), Y = v => (1-v)*Z;
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    for(let i=0;i<8;i++){
+      const px = (i+.5)/8*Z, g = x.createLinearGradient(0,Y(.93),0,Y(.07));
+      g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,.24)'); g.addColorStop(1,'rgba(255,255,255,0)');
+      x.strokeStyle = g; x.lineWidth = 3; x.beginPath(); x.moveTo(px,Y(.93)); x.lineTo(px,Y(.07)); x.stroke();
+    }
+    x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 5; x.beginPath(); x.moveTo(0,Y(.24)); x.lineTo(Z,Y(.24)); x.stroke();
+    const GOLD = '#d6ac52';
+    const gs = (path, lw) => {
+      x.save(); x.translate(2,3); path(); x.strokeStyle = 'rgba(60,35,5,.45)'; x.lineWidth = lw*1.4; x.stroke(); x.restore();
+      path(); x.strokeStyle = GOLD; x.lineWidth = lw; x.stroke();
+      x.save(); x.translate(-1,-1.5); path(); x.strokeStyle = 'rgba(255,246,214,.9)'; x.lineWidth = Math.max(1, lw*.32); x.stroke(); x.restore();
+    };
+    const pearl = (px,py,r) => { const g = x.createRadialGradient(px-r*.35,py-r*.35,r*.1,px,py,r);
+      g.addColorStop(0,'#ffffff'); g.addColorStop(.6,'#f1e8da'); g.addColorStop(1,'#b5a48a'); x.fillStyle = g; x.beginPath(); x.arc(px,py,r,0,TAU); x.fill(); };
+    const leaf = (px,py,len,ang,wd) => { x.save(); x.translate(px,py); x.rotate(ang);
+      x.beginPath(); x.moveTo(0,0); x.quadraticCurveTo(len*.5,-wd,len,0); x.quadraticCurveTo(len*.5,wd,0,0); x.fillStyle = GOLD; x.fill();
+      x.strokeStyle = 'rgba(255,246,214,.85)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(len*.12,0); x.lineTo(len*.8,0); x.stroke(); x.restore(); };
+    const ruby = (px,py,r) => { x.fillStyle = GOLD; x.beginPath(); x.arc(px,py,r*1.35,0,TAU); x.fill();
+      const g = x.createRadialGradient(px-r*.35,py-r*.4,r*.05,px,py,r); g.addColorStop(0,'#ffb3c0'); g.addColorStop(.45,'#c3163a'); g.addColorStop(1,'#4d0012');
+      x.fillStyle = g; x.beginPath(); x.arc(px,py,r,0,TAU); x.fill(); };
+    // 瓶口金帶＋垂花蕾絲
+    const yb = Y(.87), NS = 4;
+    gs(() => { x.beginPath(); x.moveTo(-10,yb); x.lineTo(Z+10,yb); }, 8);
+    gs(() => { x.beginPath(); x.moveTo(-10,yb-16); x.lineTo(Z+10,yb-16); }, 3);
+    gs(() => { x.beginPath(); for(let i=0;i<NS;i++){ const x1=i*Z/NS, x2=(i+1)*Z/NS; x.moveTo(x1,yb); x.quadraticCurveTo((x1+x2)/2, yb+95, x2, yb); } }, 5);
+    for(let i=0;i<=NS;i++){
+      const jx = i*Z/NS;
+      leaf(jx, yb+2, 42, Math.PI/2-0.45, 10); leaf(jx, yb+2, 42, Math.PI/2+0.45, 10); pearl(jx, yb+4, 10);
+      if(i < NS){ const mx = (i+.5)*Z/NS;
+        x.strokeStyle = 'rgba(190,150,70,.85)'; x.lineWidth = 2; x.beginPath(); x.moveTo(mx,yb+46); x.lineTo(mx,yb+72); x.stroke();
+        pearl(mx, yb+82, 12); }
+    }
+    // 中央金絲卷草
+    x.save(); x.translate(Z/2, Y(.5)); x.scale(.72, 1);
+    const sz = 250;
+    gs(() => {
+      x.beginPath();
+      for(const m of [-1,1]){
+        x.moveTo(0, sz*.45);
+        x.bezierCurveTo(m*sz*.3, sz*.2, m*sz*.95, sz*.38, m*sz*1.05, -sz*.05);
+        x.bezierCurveTo(m*sz*1.12, -sz*.45, m*sz*.62, -sz*.6, m*sz*.52, -sz*.3);
+        x.bezierCurveTo(m*sz*.45, -sz*.1, m*sz*.68, -sz*.04, m*sz*.72, -sz*.2);
+        x.moveTo(m*sz*1.02, sz*.12);
+        x.bezierCurveTo(m*sz*1.35, sz*.3, m*sz*1.5, sz*.05, m*sz*1.38, -sz*.12);
+        x.bezierCurveTo(m*sz*1.3, -sz*.24, m*sz*1.18, -sz*.14, m*sz*1.24, -sz*.06);
+        x.moveTo(m*sz*.1, sz*.18);
+        x.quadraticCurveTo(m*sz*.42, -sz*.02, m*sz*.28, -sz*.5);
+        x.quadraticCurveTo(m*sz*.22, -sz*.62, m*sz*.12, -sz*.56);
+      }
+      x.moveTo(0, sz*.5);
+      x.bezierCurveTo(-sz*.2, sz*.1, -sz*.12, -sz*.45, 0, -sz*.78);
+      x.bezierCurveTo(sz*.12, -sz*.45, sz*.2, sz*.1, 0, sz*.5);
+    }, 9);
+    for(const m of [-1,1]){
+      leaf(m*sz*.95, sz*.3, sz*.26, m>0 ? .5 : Math.PI-.5, sz*.07);
+      leaf(m*sz*1.42, -sz*.02, sz*.2, m>0 ? -1.1 : Math.PI+1.1, sz*.06);
+      leaf(m*sz*.32, sz*.32, sz*.2, m>0 ? 2.3 : Math.PI-2.3, sz*.055);
+      pearl(m*sz*.72, -sz*.2, 10); pearl(m*sz*1.24, -sz*.06, 8);
+    }
+    pearl(0, -sz*.86, 12);
+    ruby(0, sz*.02, 16);
+    x.restore();
+    return o;
+  }
+
+  /* ================= WebGL ================= */
+  const cv = $('hg');
+  let gl = null, glOK = false, P = null, PP = null, U = {}, UP = {};
+  let meshes = {}, tex = {}, sandDyn = {}, ptBuf = null;
+  const VS_SRC = `
+    attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUv;
+    uniform mat4 uModel, uVP; uniform mat3 uNmat;
+    varying vec3 vW, vN, vL; varying vec2 vUv;
+    void main(){ vec4 wp = uModel*vec4(aPos,1.0); vW = wp.xyz; vN = uNmat*aNor; vUv = aUv; vL = aPos; gl_Position = uVP*wp; }`;
+  const FS_SRC = `
+    precision highp float;
+    varying vec3 vW, vN, vL; varying vec2 vUv;
+    uniform vec3 uEye, uColor, uColor2, uColor3; uniform int uKind; uniform sampler2D uTex;
+    uniform vec2 uRep; uniform float uAlpha, uFlip;
+    vec3 env(vec3 r){
+      float t = r.y;
+      vec3 c = mix(vec3(.17,.13,.11), vec3(.96,.93,.88), smoothstep(-.35,.55,t));
+      c += vec3(1.,.97,.9)*smoothstep(.78,.97,t)*.9;
+      c += vec3(1.)*pow(max(dot(r, normalize(vec3(-.6,.35,.7))),0.),36.)*1.6;
+      c += vec3(1.,.93,.85)*pow(max(dot(r, normalize(vec3(.8,.2,-.4))),0.),24.)*.7;
+      c = mix(c, vec3(.5,.36,.26), smoothstep(.05,-.45,t)*.65);
+      return c;
+    }
+    float hash(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+    void main(){
+      vec3 N = normalize(vN)*uFlip;
+      vec3 V = normalize(uEye - vW);
+      vec3 L1 = normalize(vec3(-.45,.85,.6)), L2 = normalize(vec3(.8,.2,.45)), L3 = normalize(vec3(.15,.35,-1.));
+      float d1 = max(dot(N,L1),0.), d2 = max(dot(N,L2),0.), d3 = max(dot(N,L3),0.);
+      vec3 H1 = normalize(L1+V), H2 = normalize(L2+V);
+      vec3 R = reflect(-V,N);
+      float fres = pow(1.-max(dot(N,V),0.), 3.);
+      vec3 col; float a = 1.;
+      if(uKind == 0){            // 實木＋清漆
+        vec3 base = texture2D(uTex, vUv*uRep).rgb;
+        col = base*(.26 + .95*d1*vec3(1.,.95,.87) + .3*d2*vec3(.85,.9,1.) + .25*d3);
+        col += pow(max(dot(N,H1),0.),60.)*vec3(1.,.95,.85)*.32 + pow(max(dot(N,H2),0.),40.)*.08;
+        col += env(R)*(.04 + .22*fres);
+      } else if(uKind == 1){     // 黃銅／金
+        vec3 e = env(R);
+        col = uColor*(e*1.02 + .18*d1) + pow(max(dot(N,H1),0.),110.)*vec3(1.,.96,.82)*1.3;
+      } else if(uKind == 2){     // 寶石
+        vec3 e = env(R);
+        col = uColor*(.22 + .95*d1 + .3*d2) + e*.32*(.35+fres) + pow(max(dot(N,H1),0.),140.)*1.8 + pow(max(dot(N,H2),0.),90.)*.7;
+      } else if(uKind == 3){     // 珍珠
+        col = uColor*(.55 + .5*d1 + .18*d2) + env(R)*.22 + pow(max(dot(N,H1),0.),50.)*.6 + vec3(.06,.03,.08)*fres;
+      } else if(uKind == 4){     // 沙
+        float g = hash(floor(vL*230.)), g2 = hash(floor(vL*70.) + 3.);
+        vec3 base = mix(uColor, uColor2, smoothstep(.55,1.,g));
+        base = mix(base, uColor3, step(.93,g)*.8);
+        base *= .9 + .18*g2;
+        col = base*(.45 + .7*d1 + .2*d2 + .1*d3) + pow(max(dot(N,H1),0.),18.)*.05;
+      } else if(uKind == 5){     // 玻璃
+        vec4 dc = texture2D(uTex, vUv*uRep);
+        vec3 e = env(R);
+        float sp = pow(max(dot(N,H1),0.),160.)*1.6 + pow(max(dot(N,H2),0.),90.)*.55;
+        col = e*(.45 + .6*fres) + sp;
+        a = clamp(.045 + fres*.7 + sp*.8, 0., 1.);
+        vec3 dcol = dc.rgb*(.42 + .72*e + .25*d1) + pow(max(dot(N,H1),0.),70.)*.6*dc.a;
+        col = mix(col, dcol, dc.a);
+        a = mix(a, 1., dc.a*.92);
+        a *= uAlpha;
+      } else {                   // 桌面陰影
+        float r = length(vUv*2.-1.);
+        float s = smoothstep(1.,0.,r);
+        col = vec3(.24,.15,.09); a = s*s*uAlpha;
+      }
+      gl_FragColor = vec4(col, a);
+    }`;
+  const VSP = `
+    attribute vec3 aPos; attribute float aSize; attribute vec3 aCol;
+    uniform mat4 uModel, uVP; uniform float uScale; varying vec3 vC;
+    void main(){ vec4 p = uVP*uModel*vec4(aPos,1.0); gl_Position = p; gl_PointSize = max(1.0, aSize*uScale/p.w); vC = aCol; }`;
+  const FSP = `
+    precision mediump float; varying vec3 vC;
+    void main(){ vec2 c = gl_PointCoord*2.-1.; float r = dot(c,c); if(r > 1.) discard; gl_FragColor = vec4(vC*(1.08-.35*r), 1.); }`;
+
+  function compile(vs, fs){
+    const mk = (t,s) => { const sh = gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function upload(g, mat){
+    const m = {mat, local:M4.I(), n:g.i.length};
+    const mk = (target, arr) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, arr, gl.STATIC_DRAW); return b; };
+    m.vb = mk(gl.ARRAY_BUFFER, new Float32Array(g.p));
+    m.nb = mk(gl.ARRAY_BUFFER, new Float32Array(g.n));
+    m.tb = mk(gl.ARRAY_BUFFER, new Float32Array(g.t));
+    m.ib = mk(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(g.i));
+    return m;
+  }
+  function makeTex(canvas, wrapT){
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrapT || gl.REPEAT);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic');
+    if(an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    return t;
+  }
+  function buildWoodTex(){ if(!glOK) return; if(tex.wood) gl.deleteTexture(tex.wood); tex.wood = makeTex(makeWoodCanvas()); }
+
+  /* ----- 建立模型 ----- */
+  function buildScene(){
+    const {Hg, R, capH, foot, B, Pc, n} = G;
+    const wood = Geo(), gold = Geo(), ruby = Geo(), emer = Geo(), sapph = Geo(), pearl = Geo(), glass = Geo();
+    // 上座（之後鏡射成下座）：方形線腳斷面
+    const CP = [[.84,0],[.84,.05],[.88,.07],[.88,.13],[.92,.15],[.92,.2],[.96,.24],[1,.28],[1,.56],[.975,.58],[.975,.6],[1,.62],[1,.66],
+                [.965,.68],[.95,.7],[.95,.84],[.93,.86],[.9,.93],[.86,1]];
+    loftSq(wood, CP.map(([h,y]) => [h*B, Hg + y*capH]), 0.8);
+    // 珠盤線腳
+    const yb = Hg + .59*capH, br = capH*.034, cnt = 26;
+    for(let s=0;s<4;s++) for(let i=0;i<cnt;i++){
+      const t = -1 + (i+.5)/cnt*2, e = .975*B + br*.35;
+      const [x,z] = [[t*B*.97, e],[t*B*.97,-e],[e,t*B*.97],[-e,t*B*.97]][s];
+      sphere(wood, x, yb, z, br, br, br, 8);
+    }
+    // 主座金鑲線、端飾、中央徽章
+    const ym = Hg + .42*capH, off = B + .004;
+    for(const [ox,oz] of [[0,1],[0,-1],[1,0],[-1,0]]){
+      for(const sgn of [-1,1]){
+        const a0 = .22*B, a1 = .8*B, mid = sgn*(a0+a1)/2, half = (a1-a0)/2;
+        if(oz) box(gold, mid, ym, oz*off, half, .007, .006); else box(gold, ox*off, ym, mid, .006, .007, half);
+        const ex = sgn*a1;
+        if(oz) sphere(gold, ex, ym, oz*off, .014, .014, .01, 10); else sphere(gold, ox*off, ym, ex, .01, .014, .014, 10);
+      }
+      const cx = ox*(off+.004), cz = oz*(off+.004);
+      if(oz){ sphere(gold, 0, ym, cz, .085, .042, .016, 18); torus(gold, 0, ym, cz, .07, .006, 24, 6); }
+      else { sphere(gold, cx, ym, 0, .016, .042, .085, 18); }
+      sphere(ruby, ox*(off+.018), ym, oz*(off+.018), .02, .02, .02, 12);
+      for(let k=0;k<10;k++){ const a = k/10*TAU, px = Math.cos(a)*.07, py = Math.sin(a)*.033;
+        if(oz) sphere(pearl, px, ym+py, oz*(off+.016), .0065, .0065, .0065, 6); else sphere(pearl, ox*(off+.016), ym+py, px, .0065, .0065, .0065, 6); }
+    }
+    // 球形木腳＋黃銅環
+    for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const fx = sx*.8*B, fz = sz*.8*B, y0 = Hg + capH;
+      lathe(wood, [[.05,y0],[.045,y0+.025],[.05,y0+.035]], 20, {cx:fx, cz:fz, swap:true, vs:3});
+      sphere(wood, fx, y0 + foot*.55, fz, .09, .055, .09, 20);
+      torus(gold, fx, y0 + .03, fz, .05, .007, 20, 6);
+    }
+    // 瓶口金環（上）
+    const mR = w(1);
+    lathe(gold, [[mR*1.0, Hg-.085],[mR*1.08, Hg-.07],[mR*1.12, Hg-.045],[mR*1.12, Hg-.02],[mR*1.22, Hg-.004],[mR*1.22, Hg]], 48);
+    torus(gold, 0, Hg-.085, 0, mR*1.0, .008, 40, 6);
+    for(let k=0;k<16;k++){ const a = k/16*TAU, r = mR*1.12 + .006, px = Math.cos(a)*r, pz = Math.sin(a)*r, py = Hg-.033;
+      if(k%4 === 0) sphere(ruby, px, py, pz, .014, .014, .014, 10);
+      else if(k%2) sphere(pearl, px, py, pz, .009, .009, .009, 8);
+      else sphere(emer, px, py, pz, .011, .011, .011, 10); }
+    mirrorY(wood); mirrorY(gold); mirrorY(ruby); mirrorY(emer); mirrorY(pearl);
+
+    // 車床旋木柱（四角）
+    const pw = R*.075, ext = .02, top = -Hg-ext, len = 2*(Hg+ext), N = 200;
+    const gs = (s,m,sd) => Math.exp(-((s-m)*(s-m))/(2*sd*sd));
+    const rad = t => { const s2 = Math.min(t,1-t)*2; if(s2 < .045) return pw*1.34;
+      return pw*(.46 + .62*gs(s2,.075,.011) + .34*gs(s2,.108,.009) + .82*gs(s2,.3,.085) + .46*gs(s2,.505,.011)
+               + .3*gs(s2,.545,.009) + .62*gs(s2,.76,.06) + .4*gs(s2,.925,.01) + .78*gs(s2,1,.028)); };
+    const postProf = []; for(let i=0;i<=N;i++){ const t = i/N; postProf.push([rad(t), top + t*len]); }
+    for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const px = sx*Pc, pz = sz*Pc;
+      lathe(wood, postProf, 28, {cx:px, cz:pz, swap:true, vs:1.2, ur:.35});
+      for(const t of [.0245, .5, .9755]){
+        const y = top + t*len, rr = (t === .5 ? rad(.5) : pw*1.36) + .004;
+        torus(gold, px, y, pz, rr, t === .5 ? .009 : .007, 28, 6);
+      }
+    }
+    // 瓶頸金飾（上下對稱）
+    lathe(gold, [[.048,-.1],[.06,-.092],[.044,-.075],[.05,-.05],[.074,-.032],[.082,-.012],[.082,.012],[.074,.032],[.05,.05],[.044,.075],[.06,.092],[.048,.1]], 40);
+    for(let k=0;k<4;k++){ const a = k/4*TAU + Math.PI/4; sphere(sapph, Math.cos(a)*.086, 0, Math.sin(a)*.086, .014, .014, .014, 10); }
+    for(let k=0;k<16;k++){ const a = k/16*TAU; for(const yy of [-.062,.062]) sphere(pearl, Math.cos(a)*.05, yy, Math.sin(a)*.05, .0055, .0055, .0055, 6); }
+
+    // 玻璃（上下兩個瓶身）
+    const GP = 80, us = [];
+    for(let k=0;k<=GP;k++) us.push(k/GP);
+    lathe(glass, us.map(u => [w(u), u*Hg]), 64, {ur:3, vArr:us});
+    const usB = us.slice().reverse();
+    lathe(glass, usB.map(u => [w(u), -u*Hg]), 64, {ur:3, vArr:usB});
+
+    const GOLDC = [1.0,.77,.34];
+    meshes = {
+      wood:  upload(wood,  {kind:0, rep:[1,1]}),
+      gold:  upload(gold,  {kind:1, color:GOLDC}),
+      ruby:  upload(ruby,  {kind:2, color:[.75,.05,.16]}),
+      emer:  upload(emer,  {kind:2, color:[.06,.52,.28]}),
+      sapph: upload(sapph, {kind:2, color:[.1,.22,.75]}),
+      pearl: upload(pearl, {kind:3, color:[.95,.92,.86]}),
+      glass: upload(glass, {kind:5, rep:[1,1]})
+    };
+    // 沙流（單位圓柱）
+    const sg = Geo(); lathe(sg, [[0,-1],[1,-1],[1,0],[0,0]], 12);
+    meshes.stream = upload(sg, {kind:4});
+    // 桌面陰影
+    const sh = Geo(), gy = -(Hg + capH + foot) - .002, E = B*1.75;
+    for(const [x,z,u,v] of [[-E,-E,0,0],[E,-E,1,0],[E,E,1,1],[-E,E,0,1]]){ sh.p.push(x,gy,z); sh.n.push(0,1,0); sh.t.push(u,v); }
+    sh.i.push(0,1,2, 0,2,3);
+    meshes.shadow = upload(sh, {kind:6});
+    // 動態沙體
+    for(const k of ['top','bot']){
+      sandDyn[k] = {mat:{kind:4}, local:M4.I(), n:0, vb:gl.createBuffer(), nb:gl.createBuffer(), ib:gl.createBuffer()};
+    }
+    ptBuf = gl.createBuffer();
+  }
+
+  function initGL(){
+    try{
+      gl = cv.getContext('webgl', {antialias:true, alpha:true, premultipliedAlpha:false});
+      if(!gl || !gl.getExtension('OES_element_index_uint')) throw new Error('no webgl');
+      P = compile(VS_SRC, FS_SRC); PP = compile(VSP, FSP);
+      for(const k of ['aPos','aNor','aUv']) U[k] = gl.getAttribLocation(P, k);
+      for(const k of ['uModel','uVP','uNmat','uEye','uColor','uColor2','uColor3','uKind','uTex','uRep','uAlpha','uFlip']) U[k] = gl.getUniformLocation(P, k);
+      for(const k of ['aPos','aSize','aCol']) UP[k] = gl.getAttribLocation(PP, k);
+      for(const k of ['uModel','uVP','uScale']) UP[k] = gl.getUniformLocation(PP, k);
+      glOK = true;
+      buildScene();
+      buildWoodTex();
+      tex.decal = makeTex(makeDecal(), gl.CLAMP_TO_EDGE);
+      $('nogl').style.display = 'none'; cv.style.display = 'block';
+    }catch(err){
+      glOK = false; cv.style.display = 'none'; $('nogl').style.display = 'block'; $('viewTag').style.display = 'none';
+    }
+  }
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
+  cv.addEventListener('webglcontextrestored', () => { initGL(); resize(); });
+
+  /* ----- 動態沙體網格 ----- */
+  function setSand(key, spec, sg){
+    const m = sandDyn[key], loop = slabLoop(spec);
+    if(!loop){ m.n = 0; return; }
+    const prof = sg > 0 ? loop.map(([r,d]) => [r, d]) : loop.slice().reverse().map(([r,d]) => [r, -d]);
+    const g = Geo(); lathe(g, prof, 44);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.p), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.n), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(g.i), gl.DYNAMIC_DRAW);
+    m.n = g.i.length;
+  }
+
+  /* ----- 繪製 ----- */
+  let VP = null, eye = [0,0,5], pxScale = 1;
+  function drawMesh(m, model, over){
+    if(!m || !m.n) return;
+    const mat = Object.assign({}, m.mat, over || {});
+    const mm = M4.mul(model, m.local);
+    gl.uniformMatrix4fv(U.uModel, false, mm);
+    gl.uniformMatrix3fv(U.uNmat, false, M4.nmat(mm));
+    gl.uniform1i(U.uKind, mat.kind);
+    gl.uniform3fv(U.uColor, mat.color || [1,1,1]);
+    gl.uniform3fv(U.uColor2, mat.color2 || [1,1,1]);
+    gl.uniform3fv(U.uColor3, mat.color3 || [1,1,1]);
+    gl.uniform2fv(U.uRep, mat.rep || [1,1]);
+    gl.uniform1f(U.uAlpha, mat.alpha == null ? 1 : mat.alpha);
+    gl.uniform1f(U.uFlip, mat.flip || 1);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, mat.kind === 0 ? tex.wood : tex.decal);
+    gl.uniform1i(U.uTex, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.enableVertexAttribArray(U.aPos); gl.vertexAttribPointer(U.aPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.enableVertexAttribArray(U.aNor); gl.vertexAttribPointer(U.aNor, 3, gl.FLOAT, false, 0, 0);
+    if(m.tb){ gl.bindBuffer(gl.ARRAY_BUFFER, m.tb); gl.enableVertexAttribArray(U.aUv); gl.vertexAttribPointer(U.aUv, 2, gl.FLOAT, false, 0, 0); }
+    else { gl.disableVertexAttribArray(U.aUv); gl.vertexAttrib2f(U.aUv, 0, 0); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+    gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+  }
+
+  /* ----- 沙粒 ----- */
+  let parts = [], splash = [], rain = [], spawnAcc = 0, rainAcc = [0,0];
+  function updateParticles(dt, sp, flowing, sandCol){
+    const {Hg, R, n} = G;
+    const peak = Math.max(sp.bot.dN - sp.bot.bN, n*2);
+    const topReady = !S.settle || (S.settle.kT || 0) > 0.9;
+    const pick = () => sandCol[1 + (Math.random()*3|0)];
+    let stream = null;
+    if(flowing && topReady){
+      const f = elapsedNow()/S.total, thin = f > 0.97 ? Math.max(0.25,(1-f)/0.03) : 1;
+      const grow = S.settle ? clamp(((S.settle.kT||0) - 0.9)/0.1, 0, 1) : 1;
+      stream = {w: Math.max(.0035, n*.26*thin), len: peak*grow};
+      spawnAcc += dt*(reduceMotion.matches ? 20 : 110)*thin*grow;
+      while(spawnAcc > 1){ spawnAcc--; const a = Math.random()*TAU, r = Math.random()*n*.5;
+        parts.push({x:Math.cos(a)*r, y:0, z:Math.sin(a)*r, v:Hg*(0.9+Math.random()*0.5), s:.006+Math.random()*.006, c:pick()}); }
+    } else spawnAcc = 0;
+    for(let i=parts.length-1;i>=0;i--){
+      const p = parts[i]; p.v += Hg*3*dt; p.y -= p.v*dt;
+      if(p.y <= -peak || S.flipping){
+        if(!S.flipping && Math.random()<0.4){ const a = Math.random()*TAU, s = Math.random()*R*.7;
+          splash.push({x:0, y:-peak+.005, z:0, vx:Math.cos(a)*s, vz:Math.sin(a)*s, vy:Math.random()*R*1.1, life:.35, c:p.c}); }
+        parts.splice(i,1);
+      }
+    }
+    for(let i=splash.length-1;i>=0;i--){
+      const s = splash[i]; s.life -= dt; s.vy -= Hg*4*dt; s.x += s.vx*dt; s.y += s.vy*dt; s.z += s.vz*dt;
+      if(s.life <= 0 || S.flipping) splash.splice(i,1);
+    }
+    // 翻轉後的落沙
+    if(S.settle && !S.flipping && !reduceMotion.matches){
+      const kT = S.settle.kT || 0, kB = S.settle.kB || 0;
+      const room = (d0, d1) => { const d = d0 + Math.random()*(d1-d0), half = w(clamp(d/Hg,0,1))*.8, a = Math.random()*TAU, r = Math.sqrt(Math.random())*half;
+        return {x:Math.cos(a)*r, z:Math.sin(a)*r, d}; };
+      if(kT < 1 && sp.top.dF < Hg - .01){
+        rainAcc[0] += dt*900*(1-kT);
+        while(rainAcc[0] > 1){ rainAcc[0]--; const q = room(Math.max(sp.top.dF,0), Hg-.01); rain.push({sg:1, x:q.x, z:q.z, d:q.d, v:Hg*Math.random()*.3, s:.007+Math.random()*.008, c:pick()}); }
+      }
+      if(kB < 1 && sp.bot.dN - sp.bot.bN > n*3){
+        rainAcc[1] += dt*650*(1-kB);
+        while(rainAcc[1] > 1){ rainAcc[1]--; const q = room(n*2, Math.max(n*2, sp.bot.dN - sp.bot.bN)); rain.push({sg:-1, x:q.x, z:q.z, d:q.d, v:Hg*Math.random()*.3, s:.007+Math.random()*.008, c:pick()}); }
+      }
+    }
+    for(let i=rain.length-1;i>=0;i--){
+      const p = rain[i]; if(S.flipping){ rain.splice(i,1); continue; }
+      p.v += Hg*5*dt; const step = p.v*dt, r = Math.hypot(p.x, p.z);
+      let landed;
+      if(p.sg > 0){ p.d -= step; landed = p.d <= sp.top.dF - sp.top.bF*bell(r) || p.d <= 0; }
+      else        { p.d += step; landed = p.d >= sp.bot.dN - sp.bot.bN*bell(r) || p.d >= Hg; }
+      if(landed) rain.splice(i,1);
+    }
+    return {stream, peak};
+  }
+  function pointData(){
+    const all = [];
+    for(const p of parts) all.push(p.x, p.y, p.z, p.s, ...p.c);
+    for(const s of splash) all.push(s.x, s.y, s.z, .008, ...s.c);
+    for(const p of rain) all.push(p.x, p.sg*p.d, p.z, p.s, ...p.c);
+    return new Float32Array(all);
+  }
+
+  /* ----- 視角 ----- */
+  const VIEW0 = {yaw:.52, pitch:.16};
+  const view = {yaw:VIEW0.yaw, pitch:VIEW0.pitch, vel:0, home:0};
+  const FOV = 26*Math.PI/180;
+
+  let W = 0, H = 0, dpr = 1;
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.clientWidth || 300;
+    const focus = document.body.classList.contains('focus');
+    let H0;
+    if(focus){
+      const card = $('stageCard'), cs = getComputedStyle(card);
+      let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 24;
+      for(const el of card.children){ if(!el.contains(cv) && el.offsetParent !== null){ const st = getComputedStyle(el); used += el.offsetHeight + parseFloat(st.marginTop||0) + parseFloat(st.marginBottom||0); } }
+      H0 = Math.max(150, window.innerHeight - used);
+      H = Math.round(Math.min(W*1.12, H0));
+    } else {
+      H0 = Math.min(620, window.innerHeight*0.64);
+      H = Math.round(clamp(W*1.12, 300, Math.max(300, H0)));
+    }
+    cv.style.height = H+'px'; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  }
+
+  function render(dt){
+    const f = S.total>0 ? elapsedNow()/S.total : 0;
+    const flowing = S.state==='running' && !S.flipping && f<1;
+    const sp = currentSpecs(f); lastSpecs = sp;
+    const sandCol = THEMES[S.theme].map(hex3);
+    const fx = updateParticles(dt, sp, flowing, sandCol);
+    if(!glOK) return;
+    setSand('top', sp.top, 1); setSand('bot', sp.bot, -1);
+
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const asp = cv.width/cv.height, th = Math.tan(FOV/2);
+    const Ht = G.Hg + G.capH + G.foot + .06, Wt = G.B*1.42;
+    const dist = (Math.max(Ht/th, Wt/(th*asp))*1.04 + G.B)*(1 + .34*Math.sin(Math.PI*(S.flipP||0)));
+    const cp = Math.cos(view.pitch);
+    eye = [dist*Math.sin(view.yaw)*cp, dist*Math.sin(view.pitch), dist*Math.cos(view.yaw)*cp];
+    VP = M4.mul(M4.persp(FOV, asp, .1, 40), M4.look(eye, [0,-.02,0], [0,1,0]));
+    pxScale = cv.height/(2*th);
+
+    gl.useProgram(P);
+    gl.uniformMatrix4fv(U.uVP, false, VP);
+    gl.uniform3fv(U.uEye, eye);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
+
+    // 桌面陰影（不隨翻轉旋轉）
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    drawMesh(meshes.shadow, M4.I(), {alpha: .42*(1 - Math.min(1, S.lift*3.2))});
+    gl.disable(gl.BLEND); gl.depthMask(true);
+
+    const grp = M4.mul(M4.T(0, S.lift, 0), M4.Rz(S.rot));
+    for(const k of ['wood','gold','ruby','emer','sapph','pearl']) drawMesh(meshes[k], grp);
+    const sm = {kind:4, color:sandCol[0], color2:sandCol[1], color3:sandCol[2]};
+    drawMesh(sandDyn.top, grp, sm); drawMesh(sandDyn.bot, grp, sm);
+    if(fx.stream && fx.stream.len > .001){
+      meshes.stream.local = M4.Sc(fx.stream.w, fx.stream.len, fx.stream.w);
+      drawMesh(meshes.stream, grp, sm);
+    }
+    // 沙粒
+    const pd = pointData();
+    if(pd.length){
+      gl.useProgram(PP);
+      gl.uniformMatrix4fv(UP.uVP, false, VP); gl.uniformMatrix4fv(UP.uModel, false, grp); gl.uniform1f(UP.uScale, pxScale);
+      gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf); gl.bufferData(gl.ARRAY_BUFFER, pd, gl.STREAM_DRAW);
+      gl.enableVertexAttribArray(UP.aPos); gl.vertexAttribPointer(UP.aPos, 3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(UP.aSize); gl.vertexAttribPointer(UP.aSize, 1, gl.FLOAT, false, 28, 12);
+      gl.enableVertexAttribArray(UP.aCol); gl.vertexAttribPointer(UP.aCol, 3, gl.FLOAT, false, 28, 16);
+      gl.drawArrays(gl.POINTS, 0, pd.length/7);
+      gl.disableVertexAttribArray(UP.aSize); gl.disableVertexAttribArray(UP.aCol);
+      gl.useProgram(P);
+    }
+    // 玻璃：先畫背面再畫正面
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false); gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.FRONT); drawMesh(meshes.glass, grp, {alpha:.55, flip:-1});
+    gl.cullFace(gl.BACK);  drawMesh(meshes.glass, grp, {alpha:1, flip:1});
+    gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+
+  /* ----- 視角操作（拖曳旋轉；輕點＝開始／翻轉） ----- */
+  let drag = null;
+  const isFocus = () => document.body.classList.contains('focus');
+  cv.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(drag) return;
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, t:now(), lt:now(), moved:false, type:e.pointerType};
+    view.vel = 0;
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, t = now();
+    if(!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7){ drag.moved = true; cv.classList.add('dragging'); }
+    if(drag.moved){
+      const k = 5.2/Math.max(240, cv.clientWidth);
+      view.yaw -= dx*k;
+      if(drag.type === 'mouse' || drag.type === 'pen' || isFocus()) view.pitch = clamp(view.pitch + dy*k*.8, -.12, .62);
+      const inst = -dx*k/Math.max(1/120, (t - drag.lt)/1000);
+      view.vel = view.vel*.6 + inst*.4;
+    }
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = t;
+  });
+  const endDrag = (e, cancelled) => {
+    if(!drag || (e && e.pointerId !== drag.id)) return;
+    if(!cancelled && !drag.moved && now() - drag.t < 600) tapGlass();
+    if(now() - drag.lt > 90) view.vel = 0;
+    drag = null; cv.classList.remove('dragging');
+  };
+  cv.addEventListener('pointerup', e => endDrag(e, false));
+  cv.addEventListener('pointercancel', e => endDrag(e, true));
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  function updateView(dt){
+    if(!drag){
+      view.yaw += view.vel*dt;
+      view.vel *= Math.pow(0.03, dt);
+      if(Math.abs(view.vel) < .01) view.vel = 0;
+      if(S.spin && !reduceMotion.matches) view.yaw += dt*.28;
+      if(view.home > 0){
+        const k = 1 - Math.pow(0.0005, dt);
+        let dy = ((VIEW0.yaw - view.yaw) % TAU + TAU*1.5) % TAU - Math.PI;
+        view.yaw += dy*k; view.pitch += (VIEW0.pitch - view.pitch)*k;
+        view.home -= dt; if(Math.abs(dy) < .002) view.home = 0;
+      }
+    }
+  }
+
+  /* ================= 計時邏輯 ================= */
+  function fmt(ms){
+    const s = Math.max(0, Math.ceil(ms/1000 - 1e-6));
+    return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  }
+  const say = t => { $('sr').textContent = ''; setTimeout(() => $('sr').textContent = t, 30); };
+  function scheduleDone(){
+    clearTimeout(S.doneTO);
+    if(S.state==='running') S.doneTO = setTimeout(checkDone, S.total - elapsedNow() + 30);
+  }
+  function checkDone(){ if(S.state==='running' && !S.flipping && elapsedNow() >= S.total) finish(); }
+  function start(){
+    ensureAudio();
+    if(S.flipping) return;
+    if(S.state==='ready' || S.state==='paused'){
+      S.state = 'running'; S.anchor = now(); scheduleDone();
+      say(S.elapsed>0 ? '繼續計時' : `開始計時 ${humanTime(S.total)}`);
+    } else if(S.state==='running'){
+      S.elapsed = elapsedNow(); S.state = 'paused'; clearTimeout(S.doneTO); say('已暫停');
+    } else if(S.state==='done'){ flip(); }
+    ui();
+  }
+  function flip(){
+    ensureAudio();
+    if(S.flipping || S.state==='ready') return;
+    clearTimeout(S.loopTO); clearTimeout(S.doneTO);
+    S.elapsed = elapsedNow();
+    S.wasPaused = S.state==='paused';
+    S.frozen = lastSpecs || settledSpecs(S.elapsed/S.total); S.settle = null; rain = [];
+    S.state = 'paused'; S.flipping = true; S.flipT0 = now();
+    ui();
+  }
+  function endFlip(){
+    S.flipping = false; S.rot = 0; S.lift = 0; S.flipP = 0;
+    if(S.frozen && !reduceMotion.matches) S.settle = {t0: now(), from: {top: S.frozen.bot, bot: S.frozen.top}, kT:0, kB:0};
+    S.frozen = null; rainAcc = [0,0];
+    S.elapsed = clamp(S.total - S.elapsed, 0, S.total);
+    parts = []; splash = [];
+    if(S.total - S.elapsed <= 0){ S.state = 'done'; }
+    else if(S.wasPaused){ S.state = 'paused'; }
+    else { S.state = 'running'; S.anchor = now(); scheduleDone(); }
+    say(`已翻轉，剩餘 ${humanTime(S.total - S.elapsed)}`);
+    ui();
+  }
+  function finish(){
+    S.elapsed = S.total; S.state = 'done'; clearTimeout(S.doneTO);
+    chime();
+    if(S.vib && navigator.vibrate) navigator.vibrate([220,120,220]);
+    say('時間到');
+    if(S.loop) S.loopTO = setTimeout(() => { if(S.state==='done') flip(); }, 1500);
+    ui();
+  }
+  function reset(){
+    clearTimeout(S.doneTO); clearTimeout(S.loopTO);
+    S.state = 'ready'; S.elapsed = 0; S.flipping = false; S.rot = 0; S.lift = 0;
+    parts = []; splash = []; rain = []; S.settle = null; S.frozen = null;
+    ui();
+  }
+  function humanTime(ms){
+    const s = Math.round(ms/1000), m = Math.floor(s/60), r = s%60;
+    return (m ? m+' 分' : '') + (r ? (m?' ':'')+r+' 秒' : (m?'鐘':'0 秒'));
+  }
+
+  /* ================= 時間設定 ================= */
+  function setTotal(sec, fromInput){
+    let note = '可設定 5 秒至 99 分 59 秒。', warn = false;
+    if(!Number.isFinite(sec)) sec = MIN_S;
+    if(sec < MIN_S){ note = '最短 5 秒，已自動調整。'; warn = true; }
+    if(sec > MAX_S){ note = '最長 99 分 59 秒，已自動調整。'; warn = true; }
+    sec = clamp(Math.round(sec), MIN_S, MAX_S);
+    const wasActive = S.state==='running' || S.state==='paused';
+    S.total = sec*1000; store.set('total', sec);
+    reset();
+    if(wasActive && !warn){ note = '時間已變更，沙漏已重設。'; warn = true; }
+    $('setNote').textContent = note; $('setNote').classList.toggle('warn', warn);
+    syncInputs(fromInput);
+  }
+  function syncInputs(skip){
+    const s = Math.round(S.total/1000);
+    if(skip !== 'm') $('minIn').value = Math.floor(s/60);
+    if(skip !== 's') $('secIn').value = s%60;
+    document.querySelectorAll('[data-sec]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sec === s));
+  }
+  function stepTime(type, d){
+    const s = Math.round(S.total/1000);
+    if(type==='m'){ const m = clamp(Math.floor(s/60) + d, 0, 99); setTotal(m*60 + s%60); }
+    else setTotal(s + d);
+  }
+  function readInputs(){
+    const m = clamp(parseInt($('minIn').value,10) || 0, 0, 99);
+    const s = clamp(parseInt($('secIn').value,10) || 0, 0, 59);
+    setTotal(m*60 + s);
+  }
+
+  /* ================= 介面更新 ================= */
+  let lastTxt = '';
+  function ui(){
+    const st = S.state;
+    $('startBtn').textContent = st==='running' ? '❚❚ 暫停' : st==='paused' ? '▶ 繼續' : st==='done' ? '⟲ 再來一次' : '▶ 開始';
+    $('startBtn').disabled = S.flipping;
+    $('flipBtn').disabled = st==='ready' || S.flipping;
+    $('stateTxt').textContent = S.flipping ? '翻轉中…' : ({ready:'準備就緒', running:'計時中', paused:'已暫停', done:'⌛ 時間到！'})[st];
+    lastTxt = '';
+  }
+  function tickText(){
+    const rem = S.total - elapsedNow(), txt = fmt(rem);
+    if(txt !== lastTxt){
+      lastTxt = txt; $('timeDisp').textContent = txt;
+      let end = '';
+      if(S.state==='running' && !S.flipping){
+        const d = new Date(Date.now() + rem);
+        end = `預計 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 結束`;
+      } else if(S.state==='ready') end = `設定 ${humanTime(S.total)}`;
+      $('endTxt').textContent = end;
+      document.title = S.state==='running' ? `⏳ ${txt} · 3D 沙漏` : S.state==='done' ? '⌛ 時間到！· 3D 沙漏' : '3D 沙漏計時 · 桌上小物';
+    }
+    $('progFill').style.width = (elapsedNow()/S.total*100).toFixed(2) + '%';
+  }
+
+  /* ================= 音效 / 常亮 ================= */
+  let ac = null;
+  function ensureAudio(){
+    if(!S.sound) return;
+    if(!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(_){ ac = null; } }
+    if(ac && ac.state === 'suspended') ac.resume();
+  }
+  function chime(){
+    if(!S.sound) return; ensureAudio(); if(!ac) return;
+    const t = ac.currentTime;
+    [[880,0],[1174.66,0.2],[1567.98,0.4]].forEach(([fq,d]) => {
+      [[1,0.16,1.8],[2.76,0.035,0.6]].forEach(([h,v,len]) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = fq*h;
+        g.gain.setValueAtTime(0.0001, t+d); g.gain.exponentialRampToValueAtTime(v, t+d+0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+d+len);
+        o.connect(g).connect(ac.destination); o.start(t+d); o.stop(t+d+len+0.05);
+      });
+    });
+  }
+  async function setWake(on){
+    try{
+      if(on){ S.wakeLock = await navigator.wakeLock.request('screen'); S.wakeLock.addEventListener('release', () => { S.wakeLock = null; }); }
+      else if(S.wakeLock){ await S.wakeLock.release(); S.wakeLock = null; }
+    }catch(_){ $('wakeIn').checked = false; }
+  }
+
+  /* ================= 事件 ================= */
+  $('startBtn').addEventListener('click', start);
+  $('flipBtn').addEventListener('click', flip);
+  $('resetBtn').addEventListener('click', () => { reset(); say('已重設'); });
+  function tapGlass(){ if(S.state==='ready' || S.state==='done') start(); else flip(); }
+  cv.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); tapGlass(); } });
+
+  document.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => setTotal(+b.dataset.sec)));
+  document.querySelectorAll('.st').forEach(b => {
+    let t1 = 0, t2 = 0;
+    const act = () => stepTime(b.dataset.t, +b.dataset.d);
+    const stop = () => { clearTimeout(t1); clearInterval(t2); };
+    b.addEventListener('pointerdown', e => {
+      if(e.pointerType==='mouse' && e.button!==0) return;
+      e.preventDefault(); act();
+      t1 = setTimeout(() => { t2 = setInterval(act, 90); }, 420);
+      try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev => b.addEventListener(ev, stop));
+    b.addEventListener('click', e => { if(e.detail===0) act(); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  ['minIn','secIn'].forEach(id => {
+    const el = $(id);
+    el.addEventListener('change', readInputs);
+    el.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); el.blur(); } });
+    el.addEventListener('focus', () => el.select());
+  });
+  $('timeDisp').addEventListener('wheel', e => {
+    if(S.state==='running') return;
+    e.preventDefault();
+    const up = e.deltaY < 0;
+    if(e.shiftKey) stepTime('s', up?5:-5); else stepTime('m', up?1:-1);
+  }, {passive:false});
+
+  function setTheme(k){
+    S.theme = k; store.set('theme',k);
+    document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme===k));
+  }
+  document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+  function setWood(k){
+    S.wood = k; store.set('wood',k); buildWoodTex();
+    document.querySelectorAll('[data-wood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wood===k));
+  }
+  document.querySelectorAll('[data-wood]').forEach(b => b.addEventListener('click', () => setWood(b.dataset.wood)));
+
+  $('spinIn').checked = S.spin;
+  $('spinIn').addEventListener('change', e => { S.spin = e.target.checked; store.set('spin', S.spin); });
+  $('viewBtn').addEventListener('click', () => { view.vel = 0; view.home = 2.5; });
+
+  $('soundIn').checked = S.sound; $('vibIn').checked = S.vib; $('loopIn').checked = S.loop;
+  $('soundIn').addEventListener('change', e => { S.sound = e.target.checked; store.set('sound',S.sound); if(S.sound){ ensureAudio(); chime(); } });
+  $('vibIn').addEventListener('change', e => { S.vib = e.target.checked; store.set('vib',S.vib); if(S.vib && navigator.vibrate) navigator.vibrate(60); });
+  $('loopIn').addEventListener('change', e => { S.loop = e.target.checked; store.set('loop',S.loop); });
+  if(!navigator.vibrate){ $('vibIn').disabled = true; $('vibLab').classList.add('off'); $('vibLab').title = '此裝置或瀏覽器不支援震動'; }
+  if(!('wakeLock' in navigator)){ $('wakeIn').disabled = true; $('wakeLab').classList.add('off'); $('wakeLab').title = '此瀏覽器不支援螢幕常亮'; }
+  $('wakeIn').addEventListener('change', e => setWake(e.target.checked));
+
+  const setHC = on => { document.body.classList.toggle('hc', on); $('hcBtn').setAttribute('aria-pressed', on); $('hcBtn').textContent = on ? '一般模式' : '高對比模式'; };
+  setHC(!!store.get('hc', false));
+  $('hcBtn').addEventListener('click', () => { const on = !document.body.classList.contains('hc'); setHC(on); store.set('hc', on); });
+
+  function setFocus(on){
+    document.body.classList.toggle('focus', on);
+    $('focusBtn').setAttribute('aria-pressed', on);
+    $('focusBtn').textContent = on ? '✕ 離開專注' : '專注模式';
+    try{
+      if(on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+      if(!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    }catch(_){}
+    resize(); requestAnimationFrame(resize); setTimeout(resize, 250);
+  }
+  $('focusBtn').addEventListener('click', () => setFocus(!document.body.classList.contains('focus')));
+  document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && document.body.classList.contains('focus')) setFocus(false); });
+
+  document.addEventListener('keydown', e => {
+    const tag = e.target.tagName;
+    if(tag==='INPUT' || tag==='SELECT' || tag==='TEXTAREA') return;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(tag==='BUTTON' && (e.code==='Space' || e.key==='Enter')) return;
+    const k = e.key.toLowerCase();
+    if(document.activeElement === cv && /^Arrow/.test(e.key)){
+      e.preventDefault(); view.vel = 0;
+      if(e.key==='ArrowLeft') view.yaw += .26; else if(e.key==='ArrowRight') view.yaw -= .26;
+      else if(e.key==='ArrowUp') view.pitch = clamp(view.pitch + .08, -.12, .62);
+      else view.pitch = clamp(view.pitch - .08, -.12, .62);
+      return;
+    }
+    if(e.code==='Space'){ e.preventDefault(); start(); }
+    else if(k==='f'){ flip(); }
+    else if(k==='r'){ reset(); say('已重設'); }
+    else if(k==='escape' && document.body.classList.contains('focus')) setFocus(false);
+    else if(S.state!=='running'){
+      if(e.key==='ArrowUp'){ e.preventDefault(); stepTime('m',1); }
+      else if(e.key==='ArrowDown'){ e.preventDefault(); stepTime('m',-1); }
+      else if(e.key==='ArrowRight'){ e.preventDefault(); stepTime('s',5); }
+      else if(e.key==='ArrowLeft'){ e.preventDefault(); stepTime('s',-5); }
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible'){
+      lastFrame = now(); checkDone();
+      if($('wakeIn').checked && !S.wakeLock) setWake(true);
+    }
+  });
+  let rzT = 0;
+  const onResize = () => { cancelAnimationFrame(rzT); rzT = requestAnimationFrame(resize); };
+  if('ResizeObserver' in window) new ResizeObserver(onResize).observe(cv.parentElement);
+  window.addEventListener('resize', onResize);
+
+  /* ================= 主迴圈 ================= */
+  let lastFrame = now();
+  const ease = x => x<.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2;
+  function frame(){
+    const t = now(), dt = Math.min(0.05, Math.max(0, (t - lastFrame)/1000)); lastFrame = t;
+    if(S.flipping){
+      const p = reduceMotion.matches ? 1 : Math.min(1, (t - S.flipT0)/900);
+      S.rot = ease(p)*Math.PI; S.flipP = p < 1 ? p : 0;
+      S.lift = Math.sin(Math.PI*Math.min(1, p*1.0))*0.26;
+      if(p >= 1) endFlip();
+    }
+    checkDone();
+    updateView(dt);
+    render(dt);
+    tickText();
+    requestAnimationFrame(frame);
+  }
+
+  initGL();
+  resize(); setWood(S.wood); setTheme(S.theme); syncInputs(); ui();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
