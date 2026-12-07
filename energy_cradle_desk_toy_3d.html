@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6f1">
+<meta name="description" content="3D 牛頓擺能量守恆桌上小物：鏡面金屬鋼珠、實木底座，可旋轉視角、拖曳鋼珠，即時顯示動能、位能與總能量。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2760%27 r=%2730%27 fill=%27%23aab%27/%3E%3C/svg%3E">
+<title>3D 能量守恆 · 牛頓擺桌上小物</title>
+<style>
+:root{
+  --bg:#fbf6f1; --bg2:#f6ece6; --card:#fffdfa; --ink:#3a2f2a; --muted:#6f6058;
+  --line:#e8dbd1; --accent:#c9657a; --accent-soft:#f7e3e7;
+  --ke:#d9607c; --pe:#4f86c0; --tot:#3a2f2a; --loss:#b8925a;
+}
+body.hc{
+  --bg:#ffffff; --bg2:#ffffff; --card:#ffffff; --ink:#000; --muted:#1a1a1a;
+  --line:#000; --accent:#a0002e; --accent-soft:#ffe0e8;
+  --ke:#c0002e; --pe:#003f9e; --tot:#000; --loss:#7a4d00;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-y:scroll}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(240,190,200,.25) 0 120px, transparent 260px),
+    radial-gradient(circle at 92% 90%, rgba(240,190,200,.18) 0 140px, transparent 300px),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh;
+}
+body.hc{background:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{margin:0;font-size:1.6rem;letter-spacing:.06em;font-weight:700}
+h1 small{display:block;font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:.02em;margin-top:4px}
+.notice{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:.85rem;margin-bottom:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(120,80,60,.07)}
+body.hc .card{box-shadow:none;border-width:2px}
+.card h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--accent)}
+canvas{display:block;width:100%;border-radius:12px}
+.stage{position:relative;border-radius:12px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 35%, #fffaf4 0%, #f3e8de 55%, #e6d6c8 100%)}
+body.hc .stage{background:#fff;border:2px solid #000}
+#gl{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#gl.dragging{cursor:grabbing}
+#gl:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#ov{position:absolute;inset:0;pointer-events:none}
+.nogl{display:none;padding:60px 16px;text-align:center;color:var(--muted);line-height:1.7}
+.quickbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.quickbar button{flex:1 1 auto}
+.hint{font-size:.82rem;color:var(--muted);margin:8px 2px 0;line-height:1.55}
+.only-coarse{display:none}
+@media (pointer:coarse){.only-fine{display:none}.only-coarse{display:inline}}
+button{
+  font:inherit;font-size:.88rem;padding:7px 12px;min-height:38px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink);transition:.15s;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary,button[aria-pressed="true"].chip{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover,button[aria-pressed="true"].chip:hover{filter:brightness(1.08);color:#fff}
+body.hc button{border:2px solid #000}
+@media (hover:none){button:hover{border-color:var(--line);color:var(--ink)} button.primary:hover,button[aria-pressed="true"].chip:hover{color:#fff;border-color:var(--accent)}}
+.ctl{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;align-items:center;gap:8px;margin:7px 0;font-size:.88rem}
+.ctl>*{min-width:0}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.ctl input:disabled{opacity:.35;cursor:not-allowed}
+.ctl input:disabled + output{opacity:.45}
+.ctl select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;margin:8px 0 2px}
+.checks label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.checks input{accent-color:var(--accent);width:16px;height:16px}
+.subh{font-size:.8rem;color:var(--muted);margin:8px 2px 6px;letter-spacing:.06em}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{display:flex;align-items:center;gap:6px}
+.sw i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+.ebar{display:grid;grid-template-columns:88px minmax(0,1fr) 78px;align-items:center;gap:8px;margin:7px 0;font-size:.88rem}
+.track{height:14px;border-radius:7px;background:#f1e8e1;overflow:hidden;border:1px solid var(--line)}
+body.hc .track{background:#fff}
+.fill{height:100%;width:0;border-radius:7px}
+.ebar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.stat b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin:6px 2px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.obs{margin:0;padding-left:18px;font-size:.88rem;line-height:1.65}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:.95rem;background:var(--accent-soft);border-radius:8px;padding:6px 10px;margin:6px 0 10px;line-height:1.7}
+kbd{font-family:inherit;font-size:.76rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--ink)}
+footer{margin-top:16px;font-size:.78rem;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:10px}
+@media (pointer:coarse){
+  button{min-height:44px;font-size:.95rem;padding:8px 14px}
+  .ctl{grid-template-columns:96px minmax(0,1fr) 58px;min-height:44px;margin:4px 0}
+  .ctl input[type=range]{height:44px}
+  .ctl select{min-height:44px}
+  .checks label{min-height:44px}
+  .checks input{width:22px;height:22px}
+}
+@media (max-width:560px){
+  .wrap{padding-left:10px;padding-right:10px}
+  h1{font-size:1.3rem}
+  .card{padding:12px 10px;border-radius:14px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .ebar{grid-template-columns:76px minmax(0,1fr) 70px;font-size:.84rem}
+}
+@media (prefers-reduced-motion:reduce){button{transition:none} button:active{transform:none}}
+.stageHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.stageHead h2{margin:0}
+.focusOnly{display:none}
+.fstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.fstrip>div{border:1px solid var(--line);border-radius:10px;padding:5px 6px;text-align:center;background:var(--card)}
+.fstrip b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.fstrip span{font-size:.72rem;color:var(--muted)}
+.fstrip .mini{height:5px;border-radius:3px;background:#f1e8e1;margin-top:4px;overflow:hidden}
+.fstrip .mini i{display:block;height:100%;width:0}
+/* 專注模式：只保留 3D 擺設、快速操作與精簡能量列 */
+body.focus{overflow:hidden}
+body.focus header,body.focus .notice,body.focus aside,body.focus footer,body.focus .hint,
+body.focus #chartBlock,body.focus .stageHead h2{display:none}
+body.focus .focusOnly{display:grid}
+body.focus #stageCard{position:fixed;inset:0;z-index:40;border-radius:0;border:none;display:flex;flex-direction:column;justify-content:center;
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background:linear-gradient(180deg,var(--bg),var(--bg2))}
+body.focus #stageCard>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
+body.focus .stageHead{justify-content:flex-end;margin-bottom:8px}
+@media (orientation:landscape) and (max-height:520px){
+  body.focus .stageHead{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:auto;z-index:2;margin:0}
+  body.focus .quickbar{margin-top:6px}
+  body.focus .quickbar button{min-height:38px;padding:4px 10px}
+  body.focus .fstrip{margin-top:6px}
+  body.focus .fstrip b{font-size:.92rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>3D 能量守恆 · 牛頓擺桌上小物<small>3D Newton's Cradle — Kinetic ⇄ Potential Energy Desk Toy</small></h1>
+    <button type="button" id="hcBtn" aria-pressed="false">高對比模式</button>
+  </header>
+
+  <div class="notice">📌 本頁為簡化物理模型之互動展示（理想剛體、瞬時碰撞、等質量鋼珠），數值僅供教學與觀察趨勢參考。</div>
+
+  <div class="grid">
+    <section class="card" id="stageCard">
+      <div class="stageHead"><h2>桌上擺設</h2><button type="button" id="focusBtn" aria-pressed="false">⛶ 專注模式</button></div>
+      <div class="stage">
+        <canvas id="gl" tabindex="0" role="application" aria-label="3D 牛頓擺：拖曳鋼珠可拉起後放開；拖曳空白處可旋轉視角；聚焦後左右方向鍵調整拉起角度"></canvas>
+        <canvas id="ov" aria-hidden="true"></canvas>
+        <div class="nogl" id="nogl">此瀏覽器或裝置未啟用 WebGL，無法顯示 3D 畫面。<br>能量面板與曲線仍可依參數運作。</div>
+      </div>
+      <div class="quickbar" role="group" aria-label="快速操作">
+        <button type="button" data-preset="1" class="primary" aria-pressed="true">拉起 1 顆</button>
+        <button type="button" data-preset="2" aria-pressed="false">拉起 2 顆</button>
+        <button type="button" data-preset="3" aria-pressed="false">拉起 3 顆</button>
+        <button type="button" data-preset="lr" aria-pressed="false">左右各 1</button>
+        <button type="button" id="pauseBtn">❚❚ 暫停</button>
+        <button type="button" id="resetBtn">↺ 歸零</button>
+      </div>
+      <div class="fstrip focusOnly" aria-hidden="true">
+        <div><b id="fKE">0.0</b><span>動能 KE (mJ)</span><div class="mini"><i id="fbKE" style="background:var(--ke)"></i></div></div>
+        <div><b id="fPE">0.0</b><span>位能 PE (mJ)</span><div class="mini"><i id="fbPE" style="background:var(--pe)"></i></div></div>
+        <div><b id="fE">0.0</b><span>總能量 E (mJ)</span><div class="mini"><i id="fbE" style="background:var(--tot)"></i></div></div>
+        <div><b id="fPct">100%</b><span>能量保留率</span><div class="mini"><i id="fbP" style="background:var(--loss)"></i></div></div>
+      </div>
+      <p class="hint"><span class="only-fine">🖱 拖曳鋼珠拉起後放開；拖曳空白處旋轉視角（放開帶慣性）。快捷鍵：<kbd>Space</kbd> 暫停／繼續、<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> 拉起顆數、<kbd>←</kbd>/<kbd>→</kbd> 調整角度、<kbd>Q</kbd>/<kbd>E</kbd> 旋轉視角、<kbd>R</kbd> 歸零、<kbd>F</kbd> 專注模式、<kbd>Esc</kbd> 離開。</span><span class="only-coarse">👆 按住鋼珠拖曳後放開；在空白處左右滑動可旋轉視角，上下滑動可正常捲動頁面。</span></p>
+
+      <div id="chartBlock">
+      <h2 style="margin-top:14px">能量－時間曲線</h2>
+      <canvas id="chart" aria-label="動能、位能與總能量隨時間變化圖"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--ke)"></i>動能 KE</span>
+        <span><i style="background:var(--pe)"></i>位能 PE</span>
+        <span><i style="background:var(--tot)"></i>總機械能 E</span>
+        <span><i style="background:var(--loss)"></i>初始能量 E₀（虛線）</span>
+      </div>
+      </div>
+    </section>
+
+    <aside style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="card">
+        <h2>參數設定</h2>
+        <div class="ctl"><label for="nIn">鋼珠數量</label><input id="nIn" type="range" min="3" max="7" step="1" value="5"><output id="nOut">5</output></div>
+        <div class="ctl"><label for="angIn">拉起角度</label><input id="angIn" type="range" min="10" max="60" step="1" value="40"><output id="angOut">40°</output></div>
+        <div class="ctl"><label for="LIn">擺線長度 L</label><input id="LIn" type="range" min="10" max="25" step="1" value="15"><output id="LOut">15 cm</output></div>
+        <div class="ctl"><label for="eIn">恢復係數 e</label><input id="eIn" type="range" min="0.90" max="1" step="0.005" value="0.995"><output id="eOut">0.995</output></div>
+        <div class="ctl"><label for="cIn">空氣阻尼 c</label><input id="cIn" type="range" min="0" max="0.20" step="0.005" value="0.01"><output id="cOut">0.010 /s</output></div>
+        <div class="ctl"><label for="spIn">播放速度</label><input id="spIn" type="range" min="0.1" max="1" step="0.05" value="1"><output id="spOut">1.00×</output></div>
+        <div class="ctl"><label for="gIn">重力環境</label>
+          <select id="gIn">
+            <option value="9.81" selected>地球 9.81 m/s²</option>
+            <option value="1.62">月球 1.62 m/s²</option>
+            <option value="3.71">火星 3.71 m/s²</option>
+            <option value="24.79">木星 24.79 m/s²</option>
+          </select><output></output></div>
+        <div class="checks">
+          <label><input type="checkbox" id="idealIn" checked> 理想模式（e = 1、無阻尼）</label>
+          <label><input type="checkbox" id="sndIn"> 碰撞音效</label>
+          <label><input type="checkbox" id="velIn"> 顯示速度向量</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>外觀與視角</h2>
+        <div class="subh">金屬材質（鋼珠與支架）</div>
+        <div class="swatches" role="group" aria-label="金屬材質">
+          <button type="button" class="chip sw" data-metal="chrome"><i style="background:linear-gradient(135deg,#fff,#9aa3ab 55%,#4f565c)"></i>鏡面鉻</button>
+          <button type="button" class="chip sw" data-metal="gold"><i style="background:linear-gradient(135deg,#fff3c4,#d7b257 55%,#6e4c14)"></i>香檳金</button>
+          <button type="button" class="chip sw" data-metal="rose"><i style="background:linear-gradient(135deg,#ffe4dc,#d9967f 55%,#7a4436)"></i>玫瑰金</button>
+          <button type="button" class="chip sw" data-metal="titan"><i style="background:linear-gradient(135deg,#9a9ca3,#3d3f45 55%,#111214)"></i>黑鈦</button>
+        </div>
+        <div class="subh">底座</div>
+        <div class="swatches" role="group" aria-label="底座材質">
+          <button type="button" class="chip sw" data-base="walnut"><i style="background:linear-gradient(135deg,#8f6440,#3b2314)"></i>胡桃木</button>
+          <button type="button" class="chip sw" data-base="ebony"><i style="background:linear-gradient(135deg,#5a473c,#15100d)"></i>黑檀木</button>
+          <button type="button" class="chip sw" data-base="marble"><i style="background:linear-gradient(135deg,#fff,#d9d4cf)"></i>白大理石</button>
+        </div>
+        <div class="checks" style="margin-top:10px">
+          <label><input type="checkbox" id="spinIn"> 自動緩慢旋轉</label>
+          <button type="button" id="viewBtn">重設視角</button>
+        </div>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <h2>即時能量</h2>
+        <div class="ebar"><span>動能 KE</span><div class="track"><div class="fill" id="bKE" style="background:var(--ke)"></div></div><span id="vKE">0.00 mJ</span></div>
+        <div class="ebar"><span>位能 PE</span><div class="track"><div class="fill" id="bPE" style="background:var(--pe)"></div></div><span id="vPE">0.00 mJ</span></div>
+        <div class="ebar"><span>總能量 E</span><div class="track"><div class="fill" id="bE" style="background:var(--tot)"></div></div><span id="vE">0.00 mJ</span></div>
+        <div class="ebar"><span>已轉換損耗</span><div class="track"><div class="fill" id="bL" style="background:var(--loss)"></div></div><span id="vL">0.00 mJ</span></div>
+        <div class="stats">
+          <div class="stat"><b id="sE0">0.00</b><span>初始 E₀ (mJ)</span></div>
+          <div class="stat"><b id="sPct">100%</b><span>能量保留率</span></div>
+          <div class="stat"><b id="sT">0.78 s</b><span>單擺週期 T</span></div>
+          <div class="stat"><b id="sHit">0</b><span>碰撞事件</span></div>
+          <div class="stat"><b id="sP">0.000</b><span>總水平動量 (kg·m/s)</span></div>
+          <div class="stat"><b id="sTime">0.0 s</b><span>模擬時間</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>原理與觀察重點</h2>
+        <div class="formula">
+          PE = m g L (1 − cos θ)　　KE = ½ m (L ω)²<br>
+          E = KE + PE = 常數（理想情況）　　T ≈ 2π√(L/g)
+        </div>
+        <ul class="obs">
+          <li><b>理想模式</b>：總能量曲線維持水平，KE 與 PE 來回互換。</li>
+          <li><b>拉起 n 顆 → 彈出 n 顆</b>：只有這種結果能同時滿足動量守恆與能量守恆。</li>
+          <li><b>降低 e</b>：每次碰撞有部分能量轉為聲音、熱與形變，E 呈階梯下降。</li>
+          <li><b>提高阻尼 c</b>：E 平滑衰減，最後所有鋼珠一起小幅擺動。</li>
+          <li><b>改變重力或擺長</b>：週期改變，但能量互換關係不變。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    模型假設：等質量鋼珠（m = 110 g、直徑 30 mm）、無質量剛性擺線、碰撞為瞬時且僅考慮水平方向、珠間零間隙；數值積分為半隱式 Euler（子步長 0.4 ms），理想模式下仍可能出現極小的數值誤差。3D 畫面以 WebGL 即時繪製，金屬反射為擬真示意。本頁內容僅供教學與桌面展示，不代表任何實體產品之量測結果。
+  </footer>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI*2;
+  const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+  const now = () => performance.now();
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const store = {
+    get(k,d){ try{ const v = localStorage.getItem('cradle3d-'+k); return v===null ? d : JSON.parse(v); }catch(_){ return d; } },
+    set(k,v){ try{ localStorage.setItem('cradle3d-'+k, JSON.stringify(v)); }catch(_){} }
+  };
+  const METALS = {
+    chrome:{c:[.97,.965,.955], r:.025},
+    gold:  {c:[1.0,.80,.45],  r:.05},
+    rose:  {c:[.98,.72,.62],  r:.05},
+    titan: {c:[.36,.36,.40],  r:.06}
+  };
+  const BASES = {
+    walnut:['#6b4429','#3b2314','#8f6440','#24150b'],
+    ebony: ['#3a2c25','#15100d','#5a473c','#0b0806'],
+    marble:null
+  };
+  const K = 10;                                   // 1 m → 10 個場景單位
+
+  const S = {
+    n:5, L:0.15, r:0.015, m:0.11, g:9.81,
+    eSlider:0.995, cSlider:0.01, ideal:true,
+    speed:1, running:true, sound:false, showVel:false,
+    angle:40, balls:[], E0:0, hist:[], hits:0, time:0, drag:-1, lastPreset:'1',
+    metal: METALS[store.get('metal','chrome')] ? store.get('metal','chrome') : 'chrome',
+    base: (store.get('base','walnut') in BASES) ? store.get('base','walnut') : 'walnut',
+    spin: !!store.get('spin', false)
+  };
+  const MAXANG = 60*Math.PI/180;
+  const eff = () => S.ideal ? {e:1, c:0} : {e:S.eSlider, c:S.cSlider};
+
+  /* ================= 物理（沿用 2D 版） ================= */
+  function pivX(i){ return (i-(S.n-1)/2)*2*S.r; }
+  function initBalls(){ S.balls = Array.from({length:S.n}, () => ({th:0, w:0})); resetE0(); }
+  function energy(){
+    let ke=0, pe=0, p=0;
+    for(const b of S.balls){
+      const v = S.L*b.w;
+      ke += 0.5*S.m*v*v;
+      pe += S.m*S.g*S.L*(1-Math.cos(b.th));
+      p  += S.m*v*Math.cos(b.th);
+    }
+    return {ke, pe, p};
+  }
+  function resetE0(){ const en = energy(); S.E0 = en.ke + en.pe; S.hist = []; S.hits = 0; S.time = 0; }
+  let lastClick = 0;
+  function step(dt){
+    const {c} = eff(), k = S.g/S.L;
+    for(const b of S.balls){ b.w += (-k*Math.sin(b.th) - c*b.w)*dt; b.th += b.w*dt; }
+    collide(); S.time += dt;
+  }
+  function collide(){
+    const n = S.balls.length, L = S.L, {e} = eff();
+    let maxRel = 0;
+    for(let pass=0; pass<3*n; pass++){
+      let any = false;
+      for(let s=0; s<n-1; s++){
+        const i = (pass%2===0) ? s : n-2-s;
+        const a = S.balls[i], b = S.balls[i+1];
+        if(L*(Math.sin(b.th) - Math.sin(a.th)) > 1e-9) continue;
+        const ca = Math.cos(a.th), cb = Math.cos(b.th);
+        const va = L*a.w*ca, vb = L*b.w*cb, rel = va - vb;
+        if(rel > 1e-9){
+          a.w = ((1-e)*va + (1+e)*vb)/2/(L*ca);
+          b.w = ((1+e)*va + (1-e)*vb)/2/(L*cb);
+          any = true; if(rel > maxRel) maxRel = rel;
+        }
+      }
+      if(!any) break;
+    }
+    if(maxRel > 0.02){ const t = now(); if(t - lastClick > 60){ lastClick = t; S.hits++; click(maxRel); } }
+  }
+  let ac = null;
+  function ensureAudio(){
+    if(!S.sound) return;
+    if(!ac){ try{ ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(_){ ac = null; } }
+    if(ac && ac.state==='suspended') ac.resume();
+  }
+  function click(v){
+    if(!S.sound || !ac) return;
+    const t = ac.currentTime, vol = Math.min(0.25, 0.04 + v*0.25);
+    [[2600,1500,1,.09],[5200,3900,.35,.05]].forEach(([f0,f1,k,len]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+len*.6);
+      g.gain.setValueAtTime(vol*k,t); g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t+len+.01);
+    });
+  }
+  function markPreset(p){
+    document.querySelectorAll('[data-preset]').forEach(b => { const on = b.dataset.preset === p; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', on); });
+  }
+  function preset(p){
+    S.lastPreset = p; markPreset(p);
+    const a = S.angle*Math.PI/180, n = S.n;
+    S.balls.forEach(b => { b.th = 0; b.w = 0; });
+    if(p === 'lr'){ S.balls[0].th = -a; S.balls[n-1].th = a; }
+    else { const k = Math.min(+p, n-1); for(let j=0;j<k;j++) S.balls[j].th = -a; }
+    resetE0();
+    if(!S.running) togglePause();
+  }
+  function setLift(i, th){
+    th = clamp(th, -MAXANG, MAXANG);
+    S.balls.forEach((b,j) => { b.w = 0; if(th < 0) b.th = j<=i ? th : 0; else b.th = j>=i ? th : 0; });
+  }
+
+  /* ================= 場景座標 ================= */
+  const W3 = {};
+  function layout(){
+    const Ru = S.r*K, Lu = S.L*K, n = S.n;
+    W3.Ru = Ru; W3.Lu = Lu; W3.restY = 0.5; W3.topY = W3.restY + Lu;
+    W3.D = Math.max(0.55, Lu*0.42);
+    const reach = Math.abs(pivX(0))*K + Lu*Math.sin(MAXANG) + Ru;
+    W3.Wf = reach + 0.1;
+    W3.hx = W3.Wf + 0.3; W3.hz = W3.D + 0.3; W3.bh = 0.36;
+    W3.tube = 0.042; W3.rc = 0.2;
+  }
+  function ballWorld(i){
+    const b = S.balls[i];
+    return [ (pivX(i) + S.L*Math.sin(b.th))*K, W3.topY - S.L*K*Math.cos(b.th), 0 ];
+  }
+
+  /* ================= 幾何 ================= */
+  const Geo = () => ({p:[], n:[], t:[], i:[]});
+  const v3 = {
+    sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+    sc:(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+    cross:(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    norm:a=>{ const L = Math.hypot(a[0],a[1],a[2]) || 1; return [a[0]/L,a[1]/L,a[2]/L]; }
+  };
+  function lathe(g, prof, seg, cx, cy, cz){
+    cx = cx||0; cy = cy||0; cz = cz||0;
+    const P = prof.length, base = g.p.length/3, nrm = [];
+    for(let k=0;k<P;k++){
+      const a = prof[Math.max(0,k-1)], b = prof[Math.min(P-1,k+1)];
+      const dr = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dr,dy) || 1;
+      nrm.push([dy/L, -dr/L]);
+    }
+    for(let j=0;j<=seg;j++){
+      const th = j/seg*TAU, c = Math.cos(th), s = Math.sin(th);
+      for(let k=0;k<P;k++){
+        g.p.push(cx + prof[k][0]*c, cy + prof[k][1], cz + prof[k][0]*s);
+        g.n.push(nrm[k][0]*c, nrm[k][1], nrm[k][0]*s); g.t.push(j/seg, k/P);
+      }
+    }
+    for(let j=0;j<seg;j++) for(let k=0;k<P-1;k++){ const a = base + j*P + k, b = base + (j+1)*P + k; g.i.push(a,a+1,b, b,a+1,b+1); }
+  }
+  function sphere(g, seg, rows){
+    const base = g.p.length/3;
+    for(let i=0;i<=rows;i++){
+      const th = i/rows*Math.PI, st = Math.sin(th), ct = Math.cos(th);
+      for(let j=0;j<=seg;j++){ const ph = j/seg*TAU, x = st*Math.cos(ph), z = st*Math.sin(ph);
+        g.p.push(x,ct,z); g.n.push(x,ct,z); g.t.push(j/seg, i/rows); }
+    }
+    for(let i=0;i<rows;i++) for(let j=0;j<seg;j++){ const a = base + i*(seg+1) + j, b = a + seg + 1; g.i.push(a,b,a+1, a+1,b,b+1); }
+  }
+  function torusY(g, Rr, rr, s1, s2){
+    const base = g.p.length/3;
+    for(let i=0;i<=s1;i++){ const ph = i/s1*TAU, cp = Math.cos(ph), sp = Math.sin(ph);
+      for(let j=0;j<=s2;j++){ const th = j/s2*TAU, c = Math.cos(th), s = Math.sin(th);
+        g.p.push((Rr+rr*c)*cp, rr*s, (Rr+rr*c)*sp); g.n.push(c*cp, s, c*sp); g.t.push(i/s1, j/s2); } }
+    for(let i=0;i<s1;i++) for(let j=0;j<s2;j++){ const a = base + i*(s2+1) + j, b = a + s2 + 1; g.i.push(a,b,a+1, a+1,b,b+1); }
+  }
+  // 圓管沿 xy 平面路徑掃掠（支架）
+  function tubeXY(g, pts, r, seg){
+    const base = g.p.length/3, P = pts.length;
+    for(let k=0;k<P;k++){
+      const a = pts[Math.max(0,k-1)], b = pts[Math.min(P-1,k+1)];
+      const t = v3.norm(v3.sub(b,a)), b1 = [0,0,1], b2 = [t[1], -t[0], 0];
+      for(let j=0;j<=seg;j++){ const an = j/seg*TAU, c = Math.cos(an), s = Math.sin(an);
+        const nn = [b1[0]*c + b2[0]*s, b1[1]*c + b2[1]*s, b1[2]*c + b2[2]*s];
+        g.p.push(pts[k][0]+nn[0]*r, pts[k][1]+nn[1]*r, pts[k][2]+nn[2]*r); g.n.push(nn[0],nn[1],nn[2]); g.t.push(j/seg, k/P); }
+    }
+    for(let k=0;k<P-1;k++) for(let j=0;j<seg;j++){ const a = base + k*(seg+1) + j, b = a + seg + 1; g.i.push(a,b,a+1, a+1,b,b+1); }
+  }
+  // 矩形斷面放樣（底座）：rings = [[內縮量, y], …]
+  function loftRect(g, rings, hx, hz, s){
+    for(const [ox,oz] of [[0,1],[0,-1],[1,0],[-1,0]]){
+      for(let i=0;i<rings.length-1;i++){
+        const [i0,y0] = rings[i], [i1,y1] = rings[i+1];
+        const dh = -(i1-i0), dy = y1-y0, L = Math.hypot(dh,dy) || 1, nh = dy/L, ny = -dh/L;
+        const base = g.p.length/3;
+        for(const [inn,yy] of [[i0,y0],[i1,y1]]) for(const e of [-1,1]){
+          let x, z;
+          if(oz){ x = e*(hx-inn); z = oz*(hz-inn); } else { x = ox*(hx-inn); z = e*(hz-inn); }
+          g.p.push(x,yy,z); g.n.push(ox*nh, ny, oz*nh); g.t.push((oz ? x : z)*s, yy*s*1.6);
+        }
+        g.i.push(base,base+1,base+3, base,base+3,base+2);
+      }
+    }
+    for(const [k,ny] of [[rings.length-1,1],[0,-1]]){
+      const [inn,y] = rings[k], base = g.p.length/3, X = hx-inn, Z = hz-inn;
+      for(const [x,z] of [[-X,-Z],[X,-Z],[X,Z],[-X,Z]]){ g.p.push(x,y,z); g.n.push(0,ny,0); g.t.push(x*s, z*s*1.2); }
+      g.i.push(base,base+1,base+2, base,base+2,base+3);
+    }
+  }
+  function boxG(g, cx,cy,cz, hx,hy,hz){
+    const h = [hx,hy,hz], c = [cx,cy,cz];
+    for(let a=0;a<3;a++) for(const sg of [-1,1]){
+      const b = (a+1)%3, d = (a+2)%3, base = g.p.length/3;
+      for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+        const p = [0,0,0]; p[a] = c[a] + sg*h[a]; p[b] = c[b] + i*h[b]; p[d] = c[d] + j*h[d];
+        const nn = [0,0,0]; nn[a] = sg; g.p.push(p[0],p[1],p[2]); g.n.push(nn[0],nn[1],nn[2]); g.t.push(0,0);
+      }
+      g.i.push(base,base+1,base+2, base,base+2,base+3);
+    }
+  }
+
+  /* ================= 矩陣 ================= */
+  const M4 = {
+    I: () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1],
+    mul(a,b){ const o = new Array(16);
+      for(let c=0;c<4;c++) for(let r=0;r<4;r++){ let s=0; for(let k=0;k<4;k++) s += a[k*4+r]*b[c*4+k]; o[c*4+r] = s; } return o; },
+    T: (x,y,z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1],
+    S: (x,y,z) => [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1],
+    Rz(a){ const c=Math.cos(a), s=Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; },
+    persp(f, asp, n, fa){ const t = 1/Math.tan(f/2); return [t/asp,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]; },
+    look(e, c, up){
+      const z = v3.norm(v3.sub(e,c)), x = v3.norm(v3.cross(up,z)), y = v3.cross(z,x);
+      return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -v3.dot(x,e),-v3.dot(y,e),-v3.dot(z,e),1];
+    },
+    nmat(m){
+      const a=m[0],b=m[1],c=m[2], d=m[4],e=m[5],f=m[6], g=m[8],h=m[9],i=m[10];
+      const C00=e*i-h*f, C01=-(b*i-h*c), C02=b*f-e*c, C10=-(d*i-g*f), C11=a*i-g*c, C12=-(a*f-d*c),
+            C20=d*h-g*e, C21=-(a*h-g*b), C22=a*e-d*b, det=a*C00+d*C01+g*C02 || 1;
+      return [C00/det,C10/det,C20/det, C01/det,C11/det,C21/det, C02/det,C12/det,C22/det];
+    },
+    seg(A, B, rad){            // 單位圓柱（y：0→1）對應到線段 A→B
+      const d = v3.sub(B,A), len = Math.hypot(d[0],d[1],d[2]) || 1e-6, dn = v3.sc(d, 1/len);
+      const ref = Math.abs(dn[0]) < .9 ? [1,0,0] : [0,0,1];
+      const u = v3.norm(v3.cross(dn, ref)), w = v3.cross(u, dn);
+      return [u[0]*rad,u[1]*rad,u[2]*rad,0, d[0],d[1],d[2],0, w[0]*rad,w[1]*rad,w[2]*rad,0, A[0],A[1],A[2],1];
+    }
+  };
+
+  /* ================= 材質貼圖 ================= */
+  function seeded(str){
+    let h = 2166136261; for(const ch of str){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => { h |= 0; h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function makeWood(cols, seed){
+    const T = 512, o = document.createElement('canvas'); o.width = o.height = T;
+    const x = o.getContext('2d'), [base, dark, light, deep] = cols, rnd = seeded(seed);
+    x.fillStyle = base; x.fillRect(0,0,T,T);
+    for(let i=0;i<26;i++){
+      const y = rnd()*T, h = 10 + rnd()*44, col = rnd()<.55 ? light : dark, a = rnd()*.45+.2;
+      for(const off of [-T,0,T]){
+        const g = x.createLinearGradient(0,y+off,0,y+off+h);
+        g.addColorStop(0, col+'00'); g.addColorStop(.5, col + Math.round(a*255).toString(16).padStart(2,'0')); g.addColorStop(1, col+'00');
+        x.fillStyle = g; x.fillRect(0,y+off,T,h);
+      }
+    }
+    const arch = (X, c0, wd, amp) => amp*Math.exp(-((X-c0)*(X-c0))/(2*wd*wd));
+    for(let i=0;i<170;i++){
+      const y0 = rnd()*T, a = 1 + rnd()*4, k1 = 1 + (rnd()*3|0), k2 = 3 + (rnd()*5|0), ph = rnd()*6.28;
+      const c0 = rnd()*T, wd = 40 + rnd()*80, amp = rnd()<.35 ? rnd()*18 + 6 : 0;
+      x.strokeStyle = rnd()<.78 ? dark : (rnd()<.5 ? light : deep);
+      x.globalAlpha = .1 + rnd()*.4; x.lineWidth = .35 + rnd()*1.4;
+      for(const off of [-T,0,T]) for(const sh of [-T,0,T]){
+        x.beginPath();
+        for(let X=0; X<=T; X+=4){ const y = y0 + off + a*Math.sin(X/T*TAU*k1 + ph) + a*.35*Math.sin(X/T*TAU*k2 + ph*2) - arch(X+sh, c0, wd, amp); X ? x.lineTo(X,y) : x.moveTo(X,y); }
+        x.stroke();
+      }
+    }
+    for(let i=0;i<1400;i++){ x.globalAlpha = .12 + rnd()*.28; x.fillStyle = rnd()<.85 ? deep : dark; x.fillRect(rnd()*T, rnd()*T, 2 + rnd()*7, .6 + rnd()*.4); }
+    x.globalAlpha = 1;
+    return o;
+  }
+  function makeMarble(){
+    const T = 512, o = document.createElement('canvas'); o.width = o.height = T;
+    const x = o.getContext('2d'), rnd = seeded('marble');
+    x.fillStyle = '#f1eee9'; x.fillRect(0,0,T,T);
+    for(let i=0;i<40;i++){ const g = x.createRadialGradient(rnd()*T, rnd()*T, 0, rnd()*T, rnd()*T, 60+rnd()*140);
+      g.addColorStop(0, rnd()<.5 ? 'rgba(225,218,210,.5)' : 'rgba(250,248,245,.6)'); g.addColorStop(1,'rgba(240,236,230,0)');
+      x.fillStyle = g; x.fillRect(0,0,T,T); }
+    for(let i=0;i<34;i++){
+      let px = rnd()*T, py = rnd()*T, ang = rnd()*TAU;
+      const lw = .4 + rnd()*2.2, a = .18 + rnd()*.45, len = 30 + (rnd()*60|0);
+      x.strokeStyle = `rgba(${110+rnd()*40|0},${105+rnd()*30|0},${100+rnd()*30|0},${a})`; x.lineWidth = lw;
+      x.shadowColor = 'rgba(130,120,110,.6)'; x.shadowBlur = 6;
+      for(const ox of [-T,0,T]) for(const oy of [-T,0,T]){
+        let qx = px+ox, qy = py+oy, qa = ang; const r2 = seeded('v'+i);
+        x.beginPath(); x.moveTo(qx,qy);
+        for(let s=0;s<len;s++){ qa += (r2()-.5)*.28; qx += Math.cos(qa)*8; qy += Math.sin(qa)*8; x.lineTo(qx,qy); }
+        x.stroke();
+      }
+    }
+    x.shadowBlur = 0;
+    return o;
+  }
+
+  /* ================= WebGL ================= */
+  const cv = $('gl'), ov = $('ov'), octx = ov.getContext('2d');
+  let gl = null, glOK = false, P = null, U = {};
+  let meshes = {}, statics = [], tex = {};
+  const VS_SRC = `
+    attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUv;
+    uniform mat4 uModel, uVP; uniform mat3 uNmat;
+    varying vec3 vW, vN; varying vec2 vUv;
+    void main(){ vec4 wp = uModel*vec4(aPos,1.0); vW = wp.xyz; vN = uNmat*aNor; vUv = aUv; gl_Position = uVP*wp; }`;
+  const FS_SRC = `
+    precision highp float;
+    varying vec3 vW, vN; varying vec2 vUv;
+    uniform vec3 uEye, uColor; uniform int uKind; uniform float uRough, uAlpha, uClear; uniform sampler2D uTex;
+    vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
+    float boxm(float az, float el, float a0, float a1, float e0, float e1, float s){
+      return smoothstep(a0-s,a0+s,az)*(1.-smoothstep(a1-s,a1+s,az))*smoothstep(e0-s,e0+s,el)*(1.-smoothstep(e1-s,e1+s,el));
+    }
+    // 攝影棚環境光：柔光箱＋暖色地面，讓鏡面金屬有清楚的明暗反射
+    vec3 env(vec3 d, float blur){
+      float el = asin(clamp(d.y,-1.,1.)), az = atan(d.x, d.z), s = .025 + blur*.55, k = 1. - blur*.55;
+      vec3 sky = mix(vec3(.05,.048,.05), vec3(.42,.42,.44), smoothstep(.0,1.2,el));
+      sky = mix(sky, vec3(.62,.58,.55), smoothstep(.12,.0,abs(el-.05))*.5);
+      vec3 flo = mix(vec3(.025,.016,.011), vec3(.30,.20,.13), smoothstep(-1.5,-.03,el));
+      vec3 c = mix(flo, sky, smoothstep(-.04-s,.04+s,el));
+      c += vec3(1.,.985,.96)*7.0*k*smoothstep(1.02-s,1.12+s,el);
+      c += vec3(1.,.97,.93)*7.5*k*boxm(az,el,-1.42,-1.02,.06,.78,s);
+      c += vec3(1.,.97,.93)*4.0*k*boxm(az,el,-.98,-.9,.1,.7,s);
+      c += vec3(.93,.96,1.)*5.0*k*boxm(az,el,1.18,1.36,-.06,.62,s);
+      c += vec3(1.,.95,.9)*1.5*k*boxm(abs(az),el,2.55,3.4,.12,.46,s);
+      c += vec3(1.)*2.2*k*boxm(az,el,-.5,.5,.2,.27,s);
+      c += vec3(1.,.9,.8)*1.2*k*boxm(az,el,.3,.75,.5,.85,s);
+      c += vec3(.55,.5,.46)*blur*.6;
+      return c;
+    }
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
+    void main(){
+      vec3 N = normalize(vN);
+      vec3 V = normalize(uEye - vW), R = reflect(-V, N);
+      float nv = max(dot(N,V), 0.);
+      vec3 L1 = normalize(vec3(-.55,.78,.45)), L2 = normalize(vec3(.75,.3,.5)), L3 = normalize(vec3(.1,.4,-1.));
+      vec3 H1 = normalize(L1+V), H2 = normalize(L2+V);
+      float d1 = max(dot(N,L1),0.), d2 = max(dot(N,L2),0.), d3 = max(dot(N,L3),0.);
+      vec3 col; float a = 1.;
+      if(uKind == 1){            // 金屬：Schlick Fresnel × 環境反射 ＋ 主燈高光
+        vec3 F0 = lin(uColor), F = F0 + (1.-F0)*pow(1.-nv, 5.);
+        col = env(R, uRough)*F;
+        col += F*(pow(max(dot(N,H1),0.), mix(1400., 90., uRough*4.))*6. + pow(max(dot(N,H2),0.), mix(700., 60., uRough*4.))*2.);
+        col += F0*.035*env(N, 1.);
+      } else if(uKind == 0){     // 底座：實木或大理石＋亮光清漆
+        vec3 base = lin(texture2D(uTex, vUv).rgb);
+        vec3 dif = base*(.22*env(N,1.) + 1.05*d1*vec3(1.,.95,.88) + .35*d2*vec3(.88,.92,1.) + .18*d3);
+        float Fc = .04 + .96*pow(1.-nv, 5.);
+        col = dif + min(env(R, .12), vec3(1.8))*Fc*.55*uClear + pow(max(dot(N,H1),0.), 400.)*1.2*uClear;
+      } else if(uKind == 2){     // 尼龍擺線
+        col = lin(uColor)*(.25 + .9*d1 + .3*d2) + pow(max(dot(N,H1),0.),40.)*.25;
+      } else {                   // 柔和陰影
+        float r = length(vUv*2.-1.);
+        a = pow(smoothstep(1.,0.,r), 1.6)*uAlpha;
+        gl_FragColor = vec4(uColor, a); return;
+      }
+      col = aces(col*1.05);
+      gl_FragColor = vec4(pow(col, vec3(1./2.2)), a);
+    }`;
+  function compile(vs, fs){
+    const mk = (t,s) => { const sh = gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function upload(g, mat){
+    const m = {mat, n:g.i.length, bufs:[]};
+    const mk = (target, arr) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, arr, gl.STATIC_DRAW); m.bufs.push(b); return b; };
+    m.vb = mk(gl.ARRAY_BUFFER, new Float32Array(g.p)); m.nb = mk(gl.ARRAY_BUFFER, new Float32Array(g.n));
+    m.tb = mk(gl.ARRAY_BUFFER, new Float32Array(g.t)); m.ib = mk(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(g.i));
+    return m;
+  }
+  const freeMesh = m => m && m.bufs.forEach(b => gl.deleteBuffer(b));
+  function makeTex(canvas){
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic');
+    if(an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    return t;
+  }
+  function buildBaseTex(){
+    if(!glOK) return;
+    if(tex.base) gl.deleteTexture(tex.base);
+    tex.base = makeTex(S.base === 'marble' ? makeMarble() : makeWood(BASES[S.base], S.base));
+  }
+
+  // 依鋼珠數量與擺長重建底座與支架
+  function buildStatic(){
+    if(!glOK) return;
+    statics.forEach(freeMesh); statics = [];
+    const {Wf, hx, hz, bh, topY, D, tube, rc, Ru} = W3;
+    const base = Geo();
+    loftRect(base, [[.03,-bh],[0,-bh+.03],[0,-.14],[.018,-.125],[.018,-.1],[0,-.085],[0,-.055],[.055,0]], hx, hz, .55);
+    const metal = Geo();
+    // 前後兩座 ∩ 形支架（圓角）
+    for(const z of [-D, D]){
+      const pts = [], add = (x,y) => pts.push([x,y,z]);
+      for(let k=0;k<=8;k++) add(-Wf, (topY-rc)*k/8);
+      for(let k=1;k<=14;k++){ const a = Math.PI - k/14*Math.PI/2; add(-Wf+rc + rc*Math.cos(a), topY-rc + rc*Math.sin(a)); }
+      for(let k=1;k<=16;k++) add(-Wf+rc + (2*Wf-2*rc)*k/16, topY);
+      for(let k=1;k<=14;k++){ const a = Math.PI/2 - k/14*Math.PI/2; add(Wf-rc + rc*Math.cos(a), topY-rc + rc*Math.sin(a)); }
+      for(let k=1;k<=8;k++) add(Wf, topY-rc - (topY-rc)*k/8);
+      tubeXY(metal, pts, tube, 22);
+      // 支柱底座法蘭
+      for(const x of [-Wf, Wf]) lathe(metal, [[0,.0],[tube*2.6,.0],[tube*2.6,.018],[tube*2.2,.03],[tube*1.5,.05],[tube*1.25,.08],[tube*1.1,.1]], 28, x, 0, z);
+    }
+    // 底座前後金屬飾條與名牌
+    for(const sz of [-1,1]){
+      boxG(metal, 0, -.112, sz*(hz-.004), hx-.02, .009, .006);
+      boxG(metal, 0, -.235, sz*(hz+.002), .42, .045, .006);
+    }
+    for(const sx of [-1,1]) boxG(metal, sx*(hx-.004), -.112, 0, .006, .009, hz-.02);
+    // 金屬圓腳
+    for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]])
+      lathe(metal, [[0,-bh-.07],[.1,-bh-.07],[.11,-bh-.055],[.11,-bh-.02],[.08,-bh]], 28, sx*(hx-.2), 0, sz*(hz-.2));
+    // 擺線夾頭（每顆鋼珠在前後橫桿各一）
+    for(let i=0;i<S.n;i++) for(const z of [-D, D]){
+      const x = pivX(i)*K;
+      lathe(metal, [[0,topY-tube-.035],[.026,topY-tube-.03],[.03,topY-tube-.005],[.03,topY+tube+.005],[.026,topY+tube+.012],[0,topY+tube+.016]], 18, x, 0, z);
+    }
+    const mbase = upload(base, {kind:0}), mmetal = upload(metal, {kind:1, frame:true});
+    statics.push(mbase, mmetal);
+    meshes.base = mbase; meshes.frame = mmetal;
+  }
+  function initGL(){
+    try{
+      gl = cv.getContext('webgl', {antialias:true, alpha:true, premultipliedAlpha:false});
+      if(!gl || !gl.getExtension('OES_element_index_uint')) throw new Error('no webgl');
+      P = compile(VS_SRC, FS_SRC);
+      for(const k of ['aPos','aNor','aUv']) U[k] = gl.getAttribLocation(P, k);
+      for(const k of ['uModel','uVP','uNmat','uEye','uColor','uKind','uTex','uRough','uAlpha','uClear']) U[k] = gl.getUniformLocation(P, k);
+      glOK = true;
+      const sp = Geo(); sphere(sp, 56, 36); meshes.ball = upload(sp, {kind:1});
+      const ey = Geo(); torusY(ey, 1, .28, 24, 10); meshes.eye = upload(ey, {kind:1});
+      const cap = Geo(); lathe(cap, [[0,0],[1,0],[1,.6],[.7,1],[0,1.1]], 20); meshes.cap = upload(cap, {kind:1});
+      const cy = Geo(); lathe(cy, [[1,0],[1,1]], 8); meshes.str = upload(cy, {kind:2, color:[.16,.16,.17]});
+      const q = Geo(); for(const [x,z,u,v] of [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]]){ q.p.push(x,0,z); q.n.push(0,1,0); q.t.push(u,v); } q.i.push(0,1,2, 0,2,3);
+      meshes.shadow = upload(q, {kind:3});
+      buildBaseTex();
+      cv.style.display = 'block'; $('nogl').style.display = 'none';
+    }catch(err){
+      glOK = false; cv.style.display = 'none'; ov.style.display = 'none'; $('nogl').style.display = 'block';
+    }
+  }
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
+  cv.addEventListener('webglcontextrestored', () => { initGL(); layout(); buildStatic(); resize(); });
+
+  /* ================= 相機與繪製 ================= */
+  const VIEW0 = {yaw:.42, pitch:.2};
+  const view = {yaw:VIEW0.yaw, pitch:VIEW0.pitch, vel:0, home:0};
+  const FOV = 30*Math.PI/180;
+  let W = 0, H = 0, dpr = 1, VP = null, eye = [0,0,5], cam = {}, pxScale = 1;
+  let CW = 0, CH = 0;
+  const ch = $('chart'), cx = ch.getContext('2d');
+
+  function resize(){
+    const nd = Math.min(2, window.devicePixelRatio || 1), nW = cv.parentElement.clientWidth || 320;
+    const focus = document.body.classList.contains('focus');
+    let nH;
+    if(focus){
+      // 專注模式：扣除操作列、能量列與內距後，畫面盡量填滿
+      const card = $('stageCard'), cst = getComputedStyle(card);
+      let used = parseFloat(cst.paddingTop) + parseFloat(cst.paddingBottom) + 8;
+      for(const el of card.children){
+        if(el.contains(cv) || el.offsetParent === null || getComputedStyle(el).position === 'absolute') continue;
+        const st = getComputedStyle(el); used += el.offsetHeight + parseFloat(st.marginTop||0) + parseFloat(st.marginBottom||0);
+      }
+      nH = Math.round(clamp(window.innerHeight - used, 160, nW*0.9));
+    } else nH = Math.round(nW < 560 ? nW*0.74 : nW*0.62);
+    if(nW === W && nH === H && nd === dpr && ch.clientWidth === CW) return;   // 尺寸未變：避免重複重排
+    dpr = nd; W = nW; H = nH;
+    for(const c of [cv, ov]){ c.style.height = H+'px'; c.width = Math.round(W*dpr); c.height = Math.round(H*dpr); }
+    ov.style.width = W+'px';
+    CW = ch.clientWidth; CH = Math.round(Math.max(150, CW*0.36));
+    ch.style.height = CH+'px'; ch.width = Math.round(CW*dpr); ch.height = Math.round(CH*dpr);
+  }
+  function setupCamera(){
+    const asp = W/H, th = Math.tan(FOV/2), {topY, bh, hx, hz, tube} = W3;
+    const cy = Math.abs(Math.cos(view.yaw)), sy = Math.abs(Math.sin(view.yaw)), sp = Math.sin(Math.max(0, view.pitch));
+    const halfH = (topY + tube + bh + .08)/2 + .12 + hz*sp*.55, halfW = hx*cy + hz*sy + .12;
+    const dist = Math.max(halfH/th, halfW/(th*asp))*1.06 + (hz*cy + hx*sy)*.9;
+    const tgt = [0, (topY + tube - bh - .08)/2, 0], cp = Math.cos(view.pitch);
+    eye = [tgt[0] + dist*Math.sin(view.yaw)*cp, tgt[1] + dist*Math.sin(view.pitch), tgt[2] + dist*Math.cos(view.yaw)*cp];
+    VP = M4.mul(M4.persp(FOV, asp, .1, 60), M4.look(eye, tgt, [0,1,0]));
+    const f = v3.norm(v3.sub(tgt, eye)), r = v3.norm(v3.cross(f, [0,1,0])), u = v3.cross(r, f);
+    cam = {f, r, u, th, asp};
+    pxScale = H/(2*th);
+  }
+  function project(p){
+    const m = VP, x = p[0], y = p[1], z = p[2];
+    const cx_ = m[0]*x + m[4]*y + m[8]*z + m[12], cy_ = m[1]*x + m[5]*y + m[9]*z + m[13], cw = m[3]*x + m[7]*y + m[11]*z + m[15];
+    return {x:(cx_/cw*.5 + .5)*W, y:(1 - (cy_/cw*.5 + .5))*H, w:cw};
+  }
+  function drawMesh(m, model, over){
+    if(!m || !m.n) return;
+    const mat = Object.assign({}, m.mat, over || {});
+    gl.uniformMatrix4fv(U.uModel, false, model);
+    gl.uniformMatrix3fv(U.uNmat, false, M4.nmat(model));
+    gl.uniform1i(U.uKind, mat.kind);
+    gl.uniform3fv(U.uColor, mat.color || [1,1,1]);
+    gl.uniform1f(U.uRough, mat.rough == null ? .05 : mat.rough);
+    gl.uniform1f(U.uAlpha, mat.alpha == null ? 1 : mat.alpha);
+    gl.uniform1f(U.uClear, S.base === 'marble' ? 1.15 : .85);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.base); gl.uniform1i(U.uTex, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.enableVertexAttribArray(U.aPos); gl.vertexAttribPointer(U.aPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.enableVertexAttribArray(U.aNor); gl.vertexAttribPointer(U.aNor, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.tb); gl.enableVertexAttribArray(U.aUv); gl.vertexAttribPointer(U.aUv, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+    gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+  }
+  function render(){
+    setupCamera();
+    if(!glOK) return;
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(P);
+    gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform3fv(U.uEye, eye);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE);
+
+    const mt = METALS[S.metal], I = M4.I();
+    drawMesh(meshes.base, I);
+    drawMesh(meshes.frame, I, {color:mt.c, rough:Math.min(.2, mt.r + .05)});
+    const {Ru, topY, D} = W3;
+    for(let i=0;i<S.n;i++){
+      const c = ballWorld(i), th = S.balls[i].th, dir = [-Math.sin(th), Math.cos(th), 0];
+      drawMesh(meshes.ball, M4.mul(M4.T(c[0],c[1],c[2]), M4.S(Ru,Ru,Ru)), {color:mt.c, rough:mt.r});
+      const cp = v3.add(c, v3.sc(dir, Ru*.94));
+      drawMesh(meshes.cap, M4.mul(M4.T(cp[0],cp[1],cp[2]), M4.mul(M4.Rz(th), M4.S(.026,.03,.026))), {color:mt.c, rough:mt.r+.04});
+      const ec = v3.add(c, v3.sc(dir, Ru + .052));
+      drawMesh(meshes.eye, M4.mul(M4.T(ec[0],ec[1],ec[2]), M4.mul(M4.Rz(th + Math.PI/2), M4.S(.028,.028,.028))), {color:mt.c, rough:mt.r+.04});
+      const px = pivX(i)*K;
+      for(const sz of [-1,1]) drawMesh(meshes.str, M4.seg([px, topY, sz*D], [ec[0], ec[1], sz*.028], .0058));
+    }
+    // 柔和陰影
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    const shc = [.1,.06,.035];
+    drawMesh(meshes.shadow, M4.mul(M4.T(0, -W3.bh - .07, 0), M4.S(W3.hx*1.28, 1, W3.hz*1.45)), {color:shc, alpha:.38});
+    for(const z of [-D, D]) for(const x of [-W3.Wf, W3.Wf]) drawMesh(meshes.shadow, M4.mul(M4.T(x, .004, z), M4.S(.16, 1, .16)), {color:shc, alpha:.32});
+    for(let i=0;i<S.n;i++){
+      const c = ballWorld(i), h = Math.max(0, c[1] - Ru);
+      const s = Ru*(1.2 + h*.55);
+      drawMesh(meshes.shadow, M4.mul(M4.T(c[0] + h*.12, .005, c[2] - h*.06), M4.S(s*1.15, 1, s)), {color:shc, alpha:.55/(1 + h*1.6)});
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+
+  /* ----- 疊加層：速度向量、拖曳資訊、狀態 ----- */
+  const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+  function drawOverlay(){
+    const c = octx, hc = document.body.classList.contains('hc');
+    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
+    if(!VP) return;
+    c.font = '600 13px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+    c.fillStyle = hc ? '#000' : 'rgba(58,47,42,.78)'; c.textAlign = 'left';
+    c.fillText(S.ideal ? '理想模式：E 守恆' : `e = ${S.eSlider.toFixed(3)}　c = ${S.cSlider.toFixed(3)} /s`, 12, 20);
+    if(!S.running){ c.fillStyle = css('--accent'); c.textAlign = 'right'; c.fillText('❚❚ 已暫停', W-12, 20); c.textAlign = 'left'; }
+    c.font = '12px sans-serif'; c.fillStyle = hc ? '#000' : 'rgba(58,47,42,.55)';
+    c.fillText(`L = ${(S.L*100).toFixed(0)} cm`, 12, H-10);
+    if(S.showVel){
+      const col = css('--ke');
+      for(let i=0;i<S.n;i++){
+        const b = S.balls[i], v = S.L*b.w*K;
+        if(Math.abs(v) < .05) continue;
+        const p0 = ballWorld(i), k = .12;
+        const p1 = [p0[0] + v*Math.cos(b.th)*k, p0[1] + v*Math.sin(b.th)*k, p0[2]];
+        const a = project(p0), q = project(p1);
+        const len = Math.hypot(q.x-a.x, q.y-a.y), mx = Math.min(W*.16, 110);
+        if(len > mx){ q.x = a.x + (q.x-a.x)*mx/len; q.y = a.y + (q.y-a.y)*mx/len; }
+        c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(q.x,q.y); c.stroke();
+        const ang = Math.atan2(q.y-a.y, q.x-a.x);
+        c.beginPath(); c.moveTo(q.x,q.y); c.lineTo(q.x-9*Math.cos(ang-.4), q.y-9*Math.sin(ang-.4)); c.lineTo(q.x-9*Math.cos(ang+.4), q.y-9*Math.sin(ang+.4)); c.closePath(); c.fill();
+      }
+    }
+    if(S.drag >= 0){
+      const b = S.balls[S.drag], p = project(ballWorld(S.drag)), en = energy();
+      const txt = `θ = ${(b.th*180/Math.PI).toFixed(0)}°　PE = ${(en.pe*1000).toFixed(1)} mJ`;
+      c.font = '600 13px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+      const tw = c.measureText(txt).width + 16, rpx = W3.Ru*pxScale/p.w;
+      const tx = clamp(p.x - tw/2, 6, W - tw - 6), ty = Math.max(p.y - rpx - 40, 28);
+      c.fillStyle = hc ? '#fff' : 'rgba(255,253,250,.95)'; c.strokeStyle = css('--accent'); c.lineWidth = 1.5;
+      c.beginPath(); c.roundRect ? c.roundRect(tx, ty, tw, 26, 13) : c.rect(tx, ty, tw, 26); c.fill(); c.stroke();
+      c.fillStyle = css('--ink'); c.fillText(txt, tx+8, ty+18);
+      c.strokeStyle = css('--accent'); c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, rpx + 4, 0, TAU); c.stroke();
+    }
+  }
+
+  /* ----- 能量曲線 ----- */
+  function drawChart(){
+    const c = cx; c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,CW,CH);
+    const padL=44, padR=10, padT=10, padB=22, w=CW-padL-padR, h=CH-padT-padB;
+    let maxE = S.E0; for(const s of S.hist) if(s.t > maxE) maxE = s.t;
+    maxE = maxE > 1e-9 ? maxE*1.15 : 1;
+    c.strokeStyle = css('--line'); c.lineWidth = 1; c.fillStyle = css('--muted'); c.font = '11px sans-serif';
+    for(let k=0;k<=4;k++){ const y = padT + h - h*k/4; c.beginPath(); c.moveTo(padL,y); c.lineTo(padL+w,y); c.stroke(); c.fillText((maxE*k/4*1000).toFixed(1), 4, y+4); }
+    c.fillText('mJ', 4, CH-6); c.fillText('← 最近約 10 秒 →', padL + w/2 - 45, CH-6);
+    const Y = v => padT + h - (v/maxE)*h;
+    if(S.E0 > 0){ c.setLineDash([6,4]); c.strokeStyle = css('--loss'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(padL,Y(S.E0)); c.lineTo(padL+w,Y(S.E0)); c.stroke(); c.setLineDash([]); }
+    const N = 600, hs = S.hist;
+    const line = (key,col,lw) => { if(hs.length<2) return; c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+      hs.forEach((s,i) => { const x = padL + w*(i + N - hs.length)/(N-1); i ? c.lineTo(x,Y(s[key])) : c.moveTo(x,Y(s[key])); }); c.stroke(); };
+    line('k', css('--ke'), 1.8); line('p', css('--pe'), 1.8); line('t', css('--tot'), 2.4);
+  }
+  function updatePanel(en){
+    const E = en.ke + en.pe, E0 = S.E0, ref = Math.max(E0, E, 1e-12), loss = Math.max(0, E0 - E);
+    const set = (id,v) => $(id).style.width = Math.min(100, v/ref*100).toFixed(1)+'%';
+    set('bKE',en.ke); set('bPE',en.pe); set('bE',E); set('bL',loss);
+    const mJ = v => (v*1000).toFixed(2)+' mJ';
+    $('vKE').textContent = mJ(en.ke); $('vPE').textContent = mJ(en.pe); $('vE').textContent = mJ(E); $('vL').textContent = mJ(loss);
+    $('sE0').textContent = (E0*1000).toFixed(2);
+    $('sPct').textContent = E0 > 1e-12 ? Math.min(100, E/E0*100).toFixed(1)+'%' : '—';
+    $('sT').textContent = (2*Math.PI*Math.sqrt(S.L/S.g)).toFixed(2)+' s';
+    $('sHit').textContent = S.hits;
+    $('sP').textContent = (Math.abs(en.p) < 5e-4 ? 0 : en.p).toFixed(3);
+    $('sTime').textContent = S.time.toFixed(1)+' s';
+    if(document.body.classList.contains('focus')){
+      $('fKE').textContent = (en.ke*1000).toFixed(1); $('fPE').textContent = (en.pe*1000).toFixed(1); $('fE').textContent = (E*1000).toFixed(1);
+      $('fPct').textContent = E0 > 1e-12 ? Math.min(100, E/E0*100).toFixed(1)+'%' : '—';
+      const w = (id,v) => $(id).style.width = Math.min(100, v/ref*100).toFixed(1)+'%';
+      w('fbKE',en.ke); w('fbPE',en.pe); w('fbE',E); $('fbP').style.width = (E0 > 1e-12 ? Math.min(100, E/E0*100) : 0).toFixed(1)+'%';
+    }
+  }
+
+  /* ================= 互動：拖曳鋼珠／旋轉視角 ================= */
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  let drag = null;
+  function pt(e){ const r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+  function hit(p){
+    if(!VP) return -1;
+    let best = -1, bd = Infinity;
+    for(let i=0;i<S.n;i++){
+      const q = project(ballWorld(i)), R = Math.max(W3.Ru*pxScale/q.w*1.35, coarse ? 26 : 16), d = Math.hypot(p.x-q.x, p.y-q.y);
+      if(d <= R && d < bd){ bd = d; best = i; }
+    }
+    return best;
+  }
+  function rayAngle(p, i){
+    const nx = (p.x/W)*2 - 1, ny = 1 - (p.y/H)*2;
+    const d = v3.norm(v3.add(cam.f, v3.add(v3.sc(cam.r, nx*cam.th*cam.asp), v3.sc(cam.u, ny*cam.th))));
+    if(Math.abs(d[2]) < .18) return null;
+    const t = -eye[2]/d[2]; if(t <= 0) return null;
+    const P = v3.add(eye, v3.sc(d, t));
+    return Math.atan2(P[0] - pivX(i)*K, Math.max(.02, W3.topY - P[1]));
+  }
+  cv.addEventListener('pointerdown', e => {
+    if(drag || (e.pointerType==='mouse' && e.button!==0)) return;
+    ensureAudio();
+    const p = pt(e), i = hit(p);
+    drag = {id:e.pointerId, type:e.pointerType, x:p.x, y:p.y, lx:p.x, ly:p.y, lt:now(), ball:i, th0: i>=0 ? S.balls[i].th : 0};
+    if(i >= 0){ S.drag = i; e.preventDefault(); if(navigator.vibrate && e.pointerType==='touch') navigator.vibrate(8); }
+    view.vel = 0;
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    cv.classList.add('dragging');
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = pt(e);
+    if(!drag){ cv.style.cursor = hit(p) >= 0 ? 'grab' : 'move'; return; }
+    if(e.pointerId !== drag.id) return;
+    const t = now();
+    if(drag.ball >= 0){
+      let th = rayAngle(p, drag.ball);
+      if(th === null) th = drag.th0 - (p.y - drag.y)*.01;
+      setLift(drag.ball, th); resetE0();
+    } else {
+      const k = 5.4/Math.max(260, W), dx = p.x - drag.lx, dy = p.y - drag.ly;
+      view.yaw -= dx*k;
+      if(drag.type !== 'touch') view.pitch = clamp(view.pitch + dy*k*.8, -.05, .85);
+      const inst = -dx*k/Math.max(1/120, (t - drag.lt)/1000);
+      view.vel = view.vel*.6 + inst*.4; view.home = 0;
+    }
+    drag.lx = p.x; drag.ly = p.y; drag.lt = t;
+  });
+  const endDrag = e => {
+    if(!drag || (e && e.pointerId !== drag.id)) return;
+    if(drag.ball >= 0){ S.drag = -1; S.balls.forEach(b => b.w = 0); resetE0(); S.lastPreset = null; markPreset(null); }
+    else if(now() - drag.lt > 90) view.vel = 0;
+    drag = null; cv.classList.remove('dragging');
+  };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('lostpointercapture', endDrag);
+  cv.addEventListener('touchstart', e => {
+    if(e.touches.length > 1) return;
+    const r = cv.getBoundingClientRect(), t = e.touches[0];
+    if(hit({x:t.clientX - r.left, y:t.clientY - r.top}) >= 0) e.preventDefault();
+  }, {passive:false});
+  cv.addEventListener('touchmove', e => { if(S.drag >= 0) e.preventDefault(); }, {passive:false});
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  function updateView(dt){
+    if(drag && drag.ball < 0) return;
+    view.yaw += view.vel*dt; view.vel *= Math.pow(.04, dt); if(Math.abs(view.vel) < .01) view.vel = 0;
+    if(S.spin && !reduceMotion.matches && !drag) view.yaw += dt*.22;
+    if(view.home > 0){
+      const k = 1 - Math.pow(.0008, dt);
+      const dy = ((VIEW0.yaw - view.yaw) % TAU + TAU*1.5) % TAU - Math.PI;
+      view.yaw += dy*k; view.pitch += (VIEW0.pitch - view.pitch)*k;
+      view.home -= dt; if(Math.abs(dy) < .002 && Math.abs(VIEW0.pitch - view.pitch) < .002) view.home = 0;
+    }
+  }
+
+  /* ================= 控制項 ================= */
+  function togglePause(){ S.running = !S.running; $('pauseBtn').textContent = S.running ? '❚❚ 暫停' : '▶ 繼續'; }
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { ensureAudio(); preset(b.dataset.preset); }));
+  $('pauseBtn').addEventListener('click', togglePause);
+  $('resetBtn').addEventListener('click', () => { S.balls.forEach(b => { b.th = 0; b.w = 0; }); resetE0(); });
+  const bind = (id, out, fmt, fn) => {
+    const el = $(id); const upd = () => { const v = parseFloat(el.value); $(out).textContent = fmt(v); fn(v); };
+    el.addEventListener('input', upd); $(out).textContent = fmt(parseFloat(el.value));
+  };
+  bind('nIn','nOut', v=>String(v), v => { S.n = Math.round(v); layout(); buildStatic(); initBalls(); preset(S.lastPreset || '1'); });
+  bind('angIn','angOut', v=>v+'°', v => { S.angle = v; if(S.lastPreset) preset(S.lastPreset); });
+  bind('LIn','LOut', v=>v+' cm', v => { S.L = v/100; layout(); buildStatic(); preset(S.lastPreset || '1'); });
+  bind('eIn','eOut', v=>v.toFixed(3), v => { S.eSlider = v; });
+  bind('cIn','cOut', v=>v.toFixed(3)+' /s', v => { S.cSlider = v; });
+  bind('spIn','spOut', v=>v.toFixed(2)+'×', v => { S.speed = v; });
+  $('gIn').addEventListener('change', e => { S.g = parseFloat(e.target.value); resetE0(); });
+  function applyIdeal(){ S.ideal = $('idealIn').checked; $('eIn').disabled = S.ideal; $('cIn').disabled = S.ideal; resetE0(); }
+  $('idealIn').addEventListener('change', applyIdeal);
+  $('sndIn').addEventListener('change', e => { S.sound = e.target.checked; ensureAudio(); });
+  $('velIn').addEventListener('change', e => { S.showVel = e.target.checked; });
+
+  function setMetal(k){ S.metal = k; store.set('metal', k); document.querySelectorAll('[data-metal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.metal === k)); }
+  function setBase(k){ S.base = k; store.set('base', k); buildBaseTex(); document.querySelectorAll('[data-base]').forEach(b => b.setAttribute('aria-pressed', b.dataset.base === k)); }
+  document.querySelectorAll('[data-metal]').forEach(b => b.addEventListener('click', () => setMetal(b.dataset.metal)));
+  document.querySelectorAll('[data-base]').forEach(b => b.addEventListener('click', () => setBase(b.dataset.base)));
+  $('spinIn').checked = S.spin;
+  $('spinIn').addEventListener('change', e => { S.spin = e.target.checked; store.set('spin', S.spin); });
+  $('viewBtn').addEventListener('click', () => { view.vel = 0; view.home = 2.5; });
+
+  const hcBtn = $('hcBtn');
+  const setHC = on => { document.body.classList.toggle('hc', on); hcBtn.setAttribute('aria-pressed', on); hcBtn.textContent = on ? '一般模式' : '高對比模式'; };
+  setHC(!!store.get('hc', false));
+  hcBtn.addEventListener('click', () => { const on = !document.body.classList.contains('hc'); setHC(on); store.set('hc', on); });
+
+  /* ----- 專注模式 ----- */
+  function setFocus(on){
+    document.body.classList.toggle('focus', on);
+    $('focusBtn').setAttribute('aria-pressed', on);
+    $('focusBtn').textContent = on ? '✕ 離開專注' : '⛶ 專注模式';
+    try{
+      if(on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+      if(!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    }catch(_){}
+    resize(); requestAnimationFrame(resize); setTimeout(resize, 250);
+  }
+  $('focusBtn').addEventListener('click', () => setFocus(!document.body.classList.contains('focus')));
+  document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && document.body.classList.contains('focus')) setFocus(false); });
+
+  document.addEventListener('keydown', e => {
+    if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+    if(e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.key === 'Enter')) return;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && document.activeElement === cv){
+      e.preventDefault();
+      const el = $('angIn'); el.value = clamp(+el.value + (e.key==='ArrowRight' ? 5 : -5), 10, 60);
+      el.dispatchEvent(new Event('input')); return;
+    }
+    const k = e.key.toLowerCase();
+    if(e.code === 'Space'){ e.preventDefault(); togglePause(); }
+    else if(['1','2','3'].includes(e.key)) preset(e.key);
+    else if(k === 'r') $('resetBtn').click();
+    else if(k === 'f') setFocus(!document.body.classList.contains('focus'));
+    else if(k === 'escape' && document.body.classList.contains('focus')) setFocus(false);
+    else if(k === 'q'){ view.vel = 0; view.home = 0; view.yaw += .26; }
+    else if(k === 'e'){ view.vel = 0; view.home = 0; view.yaw -= .26; }
+  });
+
+  /* ================= 主迴圈 ================= */
+  let last = now();
+  function frame(){
+    const t = now(), dt = Math.min(1/30, Math.max(0, (t - last)/1000)); last = t;
+    if(S.running && S.drag < 0){
+      const T = dt*S.speed, nsub = Math.max(1, Math.ceil(T/0.0004)), h = T/nsub;
+      for(let k=0;k<nsub;k++) step(h);
+    }
+    const en = energy();
+    if(S.running && S.drag < 0){ S.hist.push({k:en.ke, p:en.pe, t:en.ke+en.pe}); if(S.hist.length > 600) S.hist.shift(); }
+    updateView(dt);
+    render(); drawOverlay(); drawChart(); updatePanel(en);
+    requestAnimationFrame(frame);
+  }
+  let rzT = 0;
+  const onResize = () => { cancelAnimationFrame(rzT); rzT = requestAnimationFrame(resize); };
+  if('ResizeObserver' in window) new ResizeObserver(onResize).observe(cv.parentElement);
+  window.addEventListener('resize', onResize);
+  document.addEventListener('visibilitychange', () => { last = now(); });
+
+  initGL();
+  layout(); resize(); buildStatic(); initBalls();
+  setMetal(S.metal); setBase(S.base); applyIdeal(); preset('1');
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
