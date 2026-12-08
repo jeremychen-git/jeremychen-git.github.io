@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6f1">
+<meta name="description" content="3D Swing Sticks 動能雕塑桌上小物（現代極簡款）：實木底座、鏡面金屬擺臂，可拖曳擺臂、旋轉視角，即時顯示動能、位能與總能量，並提供專注模式。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cpath d=%27M50 90V40M20 20l60 40M60 50l25-35%27 stroke=%27%23999%27 stroke-width=%278%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<title>3D 能量守恆 · Swing Sticks 動能雕塑</title>
+<style>
+:root{
+  --bg:#fbf6f1; --bg2:#f6ece6; --card:#fffdfa; --ink:#3a2f2a; --muted:#6f6058;
+  --line:#e8dbd1; --accent:#c9657a; --accent-soft:#f7e3e7;
+  --ke:#d9607c; --pe:#4f86c0; --tot:#3a2f2a; --loss:#b8925a; --drv:#5a9a6a;
+}
+body.hc{
+  --bg:#fff; --bg2:#fff; --card:#fff; --ink:#000; --muted:#1a1a1a;
+  --line:#000; --accent:#a0002e; --accent-soft:#ffe0e8;
+  --ke:#c0002e; --pe:#003f9e; --tot:#000; --loss:#7a4d00; --drv:#00602a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-y:scroll}
+body{
+  margin:0;color:var(--ink);
+  font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(240,190,200,.25) 0 120px, transparent 260px),
+    radial-gradient(circle at 92% 90%, rgba(240,190,200,.18) 0 140px, transparent 300px),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh;
+}
+body.hc{background:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{margin:0;font-size:1.6rem;letter-spacing:.05em}
+h1 small{display:block;font-size:.85rem;font-weight:500;color:var(--muted);letter-spacing:.02em;margin-top:4px}
+.notice{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:.85rem;margin-bottom:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid>*{min-width:0}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(120,80,60,.07)}
+body.hc .card{box-shadow:none;border-width:2px}
+.card h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--accent)}
+canvas{display:block;width:100%;border-radius:12px}
+.stage{position:relative;border-radius:12px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%, #fbfaf8 0%, #eeebe7 55%, #dcd7d1 100%)}
+body.hc .stage{background:#fff;border:2px solid #000}
+#gl{touch-action:pan-y;cursor:move;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#gl.dragging{cursor:grabbing}
+#gl:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#ov{position:absolute;left:0;top:0;pointer-events:none}
+.nogl{display:none;padding:60px 16px;text-align:center;color:var(--muted);line-height:1.7}
+.stageHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.stageHead h2{margin:0}
+.quickbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.quickbar button{flex:1 1 auto}
+.hint{font-size:.82rem;color:var(--muted);margin:8px 2px 0;line-height:1.55}
+.only-coarse{display:none}
+@media (pointer:coarse){.only-fine{display:none}.only-coarse{display:inline}}
+button{
+  font:inherit;font-size:.88rem;padding:7px 12px;min-height:38px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink);transition:background .15s,border-color .15s,color .15s,transform .08s;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary,button[aria-pressed="true"].chip{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary:hover,button[aria-pressed="true"].chip:hover{filter:brightness(1.08);color:#fff}
+body.hc button{border:2px solid #000}
+@media (hover:none){button:hover{border-color:var(--line);color:var(--ink)} button.primary:hover,button[aria-pressed="true"].chip:hover{color:#fff;border-color:var(--accent)}}
+.ctl{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;align-items:center;gap:8px;margin:7px 0;font-size:.88rem}
+.ctl>*{min-width:0}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.ctl input:disabled{opacity:.35;cursor:not-allowed}
+.ctl input:disabled + output{opacity:.45}
+.ctl select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;margin:8px 0 2px;align-items:center}
+.checks label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.checks label.off{opacity:.45;cursor:not-allowed}
+.checks input{accent-color:var(--accent);width:16px;height:16px}
+.subh{font-size:.8rem;color:var(--muted);margin:8px 2px 6px;letter-spacing:.06em}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{display:flex;align-items:center;gap:6px}
+.sw i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+.ebar{display:grid;grid-template-columns:88px minmax(0,1fr) 78px;align-items:center;gap:8px;margin:7px 0;font-size:.88rem}
+.track{height:14px;border-radius:7px;background:#f1e8e1;overflow:hidden;border:1px solid var(--line)}
+body.hc .track{background:#fff}
+.fill{height:100%;width:0;border-radius:7px}
+.ebar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.stat b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin:6px 2px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.obs{margin:0;padding-left:18px;font-size:.88rem;line-height:1.65}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:.92rem;background:var(--accent-soft);border-radius:8px;padding:6px 10px;margin:6px 0 10px;line-height:1.7}
+kbd{font-family:inherit;font-size:.76rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--ink)}
+footer{margin-top:16px;font-size:.78rem;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:10px}
+@media (pointer:coarse){
+  button{min-height:44px;font-size:.95rem;padding:8px 14px}
+  .ctl{grid-template-columns:96px minmax(0,1fr) 62px;min-height:44px;margin:4px 0}
+  .ctl input[type=range]{height:44px}
+  .ctl select{min-height:44px}
+  .checks label{min-height:44px}
+  .checks input{width:22px;height:22px}
+}
+@media (max-width:560px){
+  .wrap{padding-left:10px;padding-right:10px}
+  h1{font-size:1.28rem}
+  .card{padding:12px 10px;border-radius:14px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .ebar{grid-template-columns:76px minmax(0,1fr) 70px;font-size:.84rem}
+}
+@media (prefers-reduced-motion:reduce){button{transition:none} button:active{transform:none}}
+.focusOnly{display:none}
+.fstrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.fstrip>div{border:1px solid var(--line);border-radius:10px;padding:5px 6px;text-align:center;background:var(--card)}
+.fstrip b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.fstrip span{font-size:.72rem;color:var(--muted)}
+.fstrip .mini{height:5px;border-radius:3px;background:#f1e8e1;margin-top:4px;overflow:hidden}
+.fstrip .mini i{display:block;height:100%;width:0}
+body.focus{overflow:hidden}
+body.focus header,body.focus .notice,body.focus aside,body.focus footer,body.focus .hint,
+body.focus #chartBlock,body.focus .stageHead h2{display:none}
+body.focus .focusOnly{display:grid}
+body.focus #stageCard{position:fixed;inset:0;z-index:40;border-radius:0;border:none;display:flex;flex-direction:column;justify-content:center;
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background:linear-gradient(180deg,var(--bg),var(--bg2))}
+body.focus #stageCard>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}
+body.focus .stageHead{justify-content:flex-end;margin-bottom:8px}
+@media (orientation:landscape) and (max-height:520px){
+  body.focus .stageHead{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:auto;z-index:2;margin:0}
+  body.focus .quickbar{margin-top:6px}
+  body.focus .quickbar button{min-height:44px;padding:4px 10px}
+  body.focus .fstrip{margin-top:6px}
+  body.focus .fstrip b{font-size:.92rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>3D 能量守恆 · Swing Sticks 動能雕塑<small>Swing Sticks Kinetic Energy Sculpture — Modern Edition</small></h1>
+    <button type="button" id="hcBtn" aria-pressed="false">高對比模式</button>
+  </header>
+
+  <div class="notice">📌 本頁為簡化物理模型（剛體雙複擺、無摩擦樞軸）之互動展示，數值僅供教學與觀察趨勢參考。</div>
+
+  <div class="grid">
+    <section class="card" id="stageCard">
+      <div class="stageHead"><h2>桌上擺設</h2><button type="button" id="focusBtn" aria-pressed="false">專注模式</button></div>
+      <div class="stage">
+        <canvas id="gl" tabindex="0" role="application" aria-label="3D Swing Sticks：拖曳擺臂可擺到任意角度後放開；拖曳空白處旋轉視角"></canvas>
+        <canvas id="ov" aria-hidden="true"></canvas>
+        <div class="nogl" id="nogl">此瀏覽器或裝置未啟用 WebGL，無法顯示 3D 畫面。<br>能量面板與曲線仍可依參數運作。</div>
+      </div>
+      <div class="quickbar" role="group" aria-label="快速操作">
+        <button type="button" data-preset="classic" class="primary" aria-pressed="true">經典起擺</button>
+        <button type="button" data-preset="gentle" aria-pressed="false">輕推</button>
+        <button type="button" data-preset="invert" aria-pressed="false">倒立挑戰</button>
+        <button type="button" data-preset="random" aria-pressed="false">隨機</button>
+        <button type="button" id="pauseBtn">❚❚ 暫停</button>
+        <button type="button" id="resetBtn">↺ 歸零</button>
+      </div>
+      <div class="fstrip focusOnly" aria-hidden="true">
+        <div><b id="fKE">0.0</b><span>動能 KE (mJ)</span><div class="mini"><i id="fbKE" style="background:var(--ke)"></i></div></div>
+        <div><b id="fPE">0.0</b><span>位能 PE (mJ)</span><div class="mini"><i id="fbPE" style="background:var(--pe)"></i></div></div>
+        <div><b id="fE">0.0</b><span>總能量 E (mJ)</span><div class="mini"><i id="fbE" style="background:var(--tot)"></i></div></div>
+        <div><b id="fPct">100%</b><span>能量保留率</span><div class="mini"><i id="fbP" style="background:var(--loss)"></i></div></div>
+      </div>
+      <p class="hint"><span class="only-fine">🖱 拖曳任一擺臂可擺到任意角度，放開後開始擺動；拖曳空白處旋轉視角（放開帶慣性）。快捷鍵：<kbd>Space</kbd> 暫停／繼續、<kbd>1</kbd>–<kbd>4</kbd> 起擺方式、<kbd>R</kbd> 歸零、<kbd>Q</kbd>/<kbd>E</kbd> 旋轉視角、<kbd>T</kbd> 軌跡、<kbd>F</kbd> 專注模式、<kbd>Esc</kbd> 離開。</span><span class="only-coarse">👆 按住擺臂拖曳後放開即可起擺；在空白處左右滑動旋轉視角，上下滑動可正常捲動頁面。</span></p>
+
+      <div id="chartBlock">
+        <h2 style="margin-top:14px">能量－時間曲線</h2>
+        <canvas id="chart" aria-label="動能、位能與總能量隨時間變化圖"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--ke)"></i>動能 KE</span>
+          <span><i style="background:var(--pe)"></i>位能 PE</span>
+          <span><i style="background:var(--tot)"></i>總機械能 E</span>
+          <span><i style="background:var(--loss)"></i>初始能量 E₀（虛線）</span>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>參數設定</h2>
+        <div class="ctl"><label for="LIn">擺臂長度 L</label><input id="LIn" type="range" min="24" max="36" step="1" value="30"><output id="LOut">30 cm</output></div>
+        <div class="ctl"><label for="pIn">樞軸偏置 p</label><input id="pIn" type="range" min="4.5" max="7" step="0.1" value="6.5"><output id="pOut">6.5 cm</output></div>
+        <div class="ctl"><label for="cIn">空氣阻尼 c</label><input id="cIn" type="range" min="0" max="0.3" step="0.005" value="0.03"><output id="cOut">0.030 /s</output></div>
+        <div class="ctl"><label for="spIn">播放速度</label><input id="spIn" type="range" min="0.1" max="1" step="0.05" value="1"><output id="spOut">1.00×</output></div>
+        <div class="ctl"><label for="gIn">重力環境</label>
+          <select id="gIn">
+            <option value="9.81" selected>地球 9.81 m/s²</option>
+            <option value="1.62">月球 1.62 m/s²</option>
+            <option value="3.71">火星 3.71 m/s²</option>
+            <option value="24.79">木星 24.79 m/s²</option>
+          </select><output></output></div>
+        <div class="checks">
+          <label><input type="checkbox" id="idealIn" checked> 理想模式（無阻尼、無驅動）</label>
+          <label id="drvLab"><input type="checkbox" id="drvIn"> 電磁驅動（維持擺動）</label>
+          <label><input type="checkbox" id="trailIn" checked> 顯示末端軌跡</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>外觀與視角</h2>
+        <div class="subh">擺臂與立柱金屬</div>
+        <div class="swatches" role="group" aria-label="金屬材質">
+          <button type="button" class="chip sw" data-metal="chrome"><i style="background:linear-gradient(135deg,#fff,#9aa3ab 55%,#4f565c)"></i>鏡面鉻</button>
+          <button type="button" class="chip sw" data-metal="gold"><i style="background:linear-gradient(135deg,#fff3c4,#d7b257 55%,#6e4c14)"></i>香檳金</button>
+          <button type="button" class="chip sw" data-metal="rose"><i style="background:linear-gradient(135deg,#ffe4dc,#d9967f 55%,#7a4436)"></i>玫瑰金</button>
+          <button type="button" class="chip sw" data-metal="titan"><i style="background:linear-gradient(135deg,#9a9ca3,#3d3f45 55%,#111214)"></i>黑鈦</button>
+        </div>
+        <div class="subh">實木底座</div>
+        <div class="swatches" role="group" aria-label="底座材質">
+          <button type="button" class="chip sw" data-base="walnut"><i style="background:linear-gradient(135deg,#8f6440,#3b2314)"></i>胡桃木</button>
+          <button type="button" class="chip sw" data-base="cherry"><i style="background:linear-gradient(135deg,#b56a42,#572613)"></i>櫻桃木</button>
+          <button type="button" class="chip sw" data-base="ebony"><i style="background:linear-gradient(135deg,#5a473c,#15100d)"></i>黑檀木</button>
+          <button type="button" class="chip sw" data-base="marble"><i style="background:linear-gradient(135deg,#fff,#d9d4cf)"></i>白大理石</button>
+        </div>
+        <div class="checks" style="margin-top:10px">
+          <label><input type="checkbox" id="spinIn"> 自動緩慢旋轉</label>
+          <button type="button" id="viewBtn">重設視角</button>
+        </div>
+      </section>
+
+      <section class="card" aria-live="off">
+        <h2>即時能量</h2>
+        <div class="ebar"><span>動能 KE</span><div class="track"><div class="fill" id="bKE" style="background:var(--ke)"></div></div><span id="vKE">0.00 mJ</span></div>
+        <div class="ebar"><span>位能 PE</span><div class="track"><div class="fill" id="bPE" style="background:var(--pe)"></div></div><span id="vPE">0.00 mJ</span></div>
+        <div class="ebar"><span>總能量 E</span><div class="track"><div class="fill" id="bE" style="background:var(--tot)"></div></div><span id="vE">0.00 mJ</span></div>
+        <div class="ebar"><span>阻尼損耗</span><div class="track"><div class="fill" id="bL" style="background:var(--loss)"></div></div><span id="vL">0.00 mJ</span></div>
+        <div class="ebar"><span>驅動補充</span><div class="track"><div class="fill" id="bD" style="background:var(--drv)"></div></div><span id="vD">0.00 mJ</span></div>
+        <div class="stats">
+          <div class="stat"><b id="sE0">0.00</b><span>初始 E₀ (mJ)</span></div>
+          <div class="stat"><b id="sPct">100%</b><span>能量保留率</span></div>
+          <div class="stat"><b id="sBal">0.000</b><span>能量平衡誤差 (%)</span></div>
+          <div class="stat"><b id="sA1">0°</b><span>下擺臂角度 θ₁</span></div>
+          <div class="stat"><b id="sA2">0°</b><span>上擺臂角度 θ₂</span></div>
+          <div class="stat"><b id="sTime">0.0 s</b><span>模擬時間</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>原理與觀察重點</h2>
+        <div class="formula">
+          KE = ½(A ω₁² + B ω₂² + 2C cos(θ₁−θ₂) ω₁ω₂)<br>
+          PE = g[k₁(1−cos θ₁) + k₂(1−cos θ₂)]<br>
+          E = KE + PE = 常數（理想情況）
+        </div>
+        <ul class="obs">
+          <li><b>理想模式</b>：兩支擺臂看似雜亂地交錯翻轉，但總能量曲線維持水平。</li>
+          <li><b>混沌運動</b>：起始角度只差一點點，之後的軌跡就完全不同（試試「隨機」）。</li>
+          <li><b>樞軸偏置 p</b>：p 越大，下擺臂越接近平衡，擺動越緩慢優雅。</li>
+          <li><b>阻尼 vs. 驅動</b>：阻尼讓 E 逐漸下降；電磁驅動在擺臂經過底部時補回能量，「損耗 ≈ 補充」時 E 維持穩定。</li>
+          <li><b>能量平衡誤差</b>：E − (E₀ − 損耗 + 補充)，反映數值積分的精度。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    模型假設：兩支等質量剛體擺臂（各 120 g，轉動慣量取 mL²/8）；下擺臂樞軸偏離中心 p、上擺臂樞軸偏離中心 2 cm；樞軸無摩擦，擺臂位於不同平面互不碰撞。數值積分為四階 Runge–Kutta（子步長 1 ms）。3D 畫面以 WebGL 即時繪製，金屬反射為擬真示意。本頁內容僅供教學與桌面展示，不代表任何實體產品之量測結果。
+  </footer>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI*2;
+  const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+  const now = () => performance.now();
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const store = {
+    get(k,d){ try{ const v = localStorage.getItem('swing3d-'+k); return v===null ? d : JSON.parse(v); }catch(_){ return d; } },
+    set(k,v){ try{ localStorage.setItem('swing3d-'+k, JSON.stringify(v)); }catch(_){} }
+  };
+  const METALS = {
+    chrome:{c:[.97,.965,.955], r:.02},
+    gold:  {c:[1.0,.80,.45],  r:.04},
+    rose:  {c:[.98,.72,.62],  r:.04},
+    titan: {c:[.34,.34,.38],  r:.05}
+  };
+  const BASES = {
+    walnut:['#6b4429','#3b2314','#8f6440','#24150b'],
+    cherry:['#8e4a2b','#572613','#b56a42','#3a170a'],
+    ebony: ['#3a2c25','#15100d','#5a473c','#0b0806'],
+    marble:null
+  };
+  const K = 6;                                     // 1 m → 6 場景單位
+
+  /* ================= 物理：剛體雙複擺 ================= */
+  const S = {
+    L:.30, m:.12, p:.065, q:.02, g:9.81, c:.03, ideal:true, drive:false, trail:true,
+    speed:1, running:true,
+    t1:0, t2:0, w1:0, w2:0,
+    E0:0, Et:0, lossE:0, driveE:0, time:0, hist:[], drag:null, lastPreset:'classic',
+    metal: METALS[store.get('metal','chrome')] ? store.get('metal','chrome') : 'chrome',
+    base: (store.get('base','walnut') in BASES) ? store.get('base','walnut') : 'walnut',
+    spin: !!store.get('spin', false)
+  };
+  const C = {};
+  function coeffs(){
+    const L = S.L, m = S.m;
+    C.a  = L/2 - S.p;
+    C.c1 = -S.p;
+    C.c2 = S.q;
+    const I = m*L*L/8;
+    C.A = m*C.c1*C.c1 + I + m*C.a*C.a;
+    C.B = m*C.c2*C.c2 + I;
+    C.C = m*C.a*C.c2;
+    C.k1 = m*C.c1 + m*C.a;
+    C.k2 = m*C.c2;
+    C.reach1 = L/2 + S.p;
+    C.reach = Math.max(C.reach1, C.a + L/2 + S.q);
+  }
+  const eff = () => S.ideal ? {c:0, drive:false} : {c:S.c, drive:S.drive};
+  function energy(t1=S.t1, t2=S.t2, w1=S.w1, w2=S.w2){
+    const cd = Math.cos(t1 - t2);
+    const ke = .5*(C.A*w1*w1 + C.B*w2*w2 + 2*C.C*cd*w1*w2);
+    const pe = S.g*(C.k1*(1 - Math.cos(t1)) + C.k2*(1 - Math.cos(t2)));
+    return {ke, pe};
+  }
+  function accel(t1, t2, w1, w2, c, tau){
+    const d = t1 - t2, cd = Math.cos(d), sd = Math.sin(d);
+    const r1 = -C.C*sd*w2*w2 - C.k1*S.g*Math.sin(t1) - c*C.A*w1 + tau;
+    const r2 =  C.C*sd*w1*w1 - C.k2*S.g*Math.sin(t2) - c*C.B*w2;
+    const det = C.A*C.B - C.C*C.C*cd*cd;
+    return [(r1*C.B - C.C*cd*r2)/det, (C.A*r2 - C.C*cd*r1)/det];
+  }
+  function step(h){
+    const {c, drive} = eff();
+    let tau = 0;
+    if(drive && S.Et > 1e-7){
+      const e = energy(); const E = e.ke + e.pe;
+      if(Math.cos(S.t1) > .94 && E < S.Et) tau = C.A*2.2*clamp((S.Et - E)/S.Et*6, 0, 1)*Math.sign(S.w1 || 1);
+    }
+    const {t1,t2,w1,w2} = S;
+    const k1 = accel(t1, t2, w1, w2, c, tau);
+    const w1b = w1 + k1[0]*h/2, w2b = w2 + k1[1]*h/2;
+    const k2 = accel(t1 + w1*h/2, t2 + w2*h/2, w1b, w2b, c, tau);
+    const w1c = w1 + k2[0]*h/2, w2c = w2 + k2[1]*h/2;
+    const k3 = accel(t1 + w1b*h/2, t2 + w2b*h/2, w1c, w2c, c, tau);
+    const w1d = w1 + k3[0]*h, w2d = w2 + k3[1]*h;
+    const k4 = accel(t1 + w1c*h, t2 + w2c*h, w1d, w2d, c, tau);
+    S.t1 += h/6*(w1 + 2*w1b + 2*w1c + w1d);
+    S.t2 += h/6*(w2 + 2*w2b + 2*w2c + w2d);
+    S.w1 += h/6*(k1[0] + 2*k2[0] + 2*k3[0] + k4[0]);
+    S.w2 += h/6*(k1[1] + 2*k2[1] + 2*k3[1] + k4[1]);
+    const w1m = (w1 + S.w1)/2, w2m = (w2 + S.w2)/2;
+    S.lossE += c*(C.A*w1m*w1m + C.B*w2m*w2m)*h;
+    S.driveE += tau*w1m*h;
+    S.time += h;
+  }
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const trail = [];
+  function resetE0(){
+    const e = energy(); S.E0 = e.ke + e.pe; S.Et = S.E0;
+    S.lossE = 0; S.driveE = 0; S.time = 0; S.hist = []; trail.length = 0;
+  }
+  const PRESETS = {
+    classic:() => [2.25, -2.55],
+    gentle: () => [.75, .25],
+    invert: () => [Math.PI - .015, Math.PI + .04],
+    random: () => [(Math.random()*2-1)*Math.PI, (Math.random()*2-1)*Math.PI]
+  };
+  function markPreset(p){
+    document.querySelectorAll('[data-preset]').forEach(b => { const on = b.dataset.preset === p; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', on); });
+  }
+  function preset(p){
+    S.lastPreset = p; markPreset(p);
+    const [a,b] = PRESETS[p]();
+    S.t1 = a; S.t2 = b; S.w1 = 0; S.w2 = 0; resetE0();
+    if(!S.running) togglePause();
+  }
+
+  /* ================= 幾何工具 ================= */
+  const Geo = () => ({p:[], n:[], t:[], i:[]});
+  const v3 = {
+    sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+    sc:(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+    cross:(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    norm:a=>{ const L = Math.hypot(a[0],a[1],a[2]) || 1; return [a[0]/L,a[1]/L,a[2]/L]; }
+  };
+  // 旋轉體（預設繞 y 軸，axisZ 時繞 z 軸）；prof 由下往上 → 法線朝外
+  function lathe(g, prof, seg, o){
+    o = o || {};
+    const P = prof.length, base = g.p.length/3, nrm = [], cx = o.cx||0, cy = o.cy||0, cz = o.cz||0;
+    for(let k=0;k<P;k++){
+      const a = prof[Math.max(0,k-1)], b = prof[Math.min(P-1,k+1)];
+      const dr = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dr,dy) || 1;
+      nrm.push([dy/L, -dr/L]);
+    }
+    for(let j=0;j<=seg;j++){
+      const th = j/seg*TAU, c = Math.cos(th), s = Math.sin(th);
+      for(let k=0;k<P;k++){
+        let x = prof[k][0]*c, y = prof[k][1], z = prof[k][0]*s;
+        let nx = nrm[k][0]*c, ny = nrm[k][1], nz = nrm[k][0]*s;
+        if(o.axisZ){ [y, z] = [z, y]; [ny, nz] = [nz, ny]; }
+        g.p.push(cx + x, cy + y, cz + z); g.n.push(nx, ny, nz);
+        g.t.push(j/seg*(o.ur || 2.2), prof[k][1]*(o.vs || .9));
+      }
+    }
+    for(let j=0;j<seg;j++) for(let k=0;k<P-1;k++){ const a = base + j*P + k, b = base + (j+1)*P + k; g.i.push(a,a+1,b, b,a+1,b+1); }
+  }
+  // 圓角矩形斷面放樣（現代底座）：rings = [[內縮, y], …] 由下往上
+  function roundSlab(g, rings, hx, hz, rc, s, cz){
+    cz = cz || 0;
+    const CS = 10, dirs = [];
+    for(const [qx,qz,a0] of [[1,1,0],[-1,1,Math.PI/2],[-1,-1,Math.PI],[1,-1,Math.PI*1.5]])
+      for(let k=0;k<=CS;k++){ const a = a0 + k/CS*Math.PI/2; dirs.push([qx, qz, Math.cos(a), Math.sin(a)]); }
+    const N = dirs.length;
+    const ptAt = (d, inn) => { const r = Math.max(.002, rc - inn); return [d[0]*(hx - rc) + d[2]*r, cz + d[1]*(hz - rc) + d[3]*r]; };
+    // 側面
+    for(let i=0;i<rings.length-1;i++){
+      const [i0,y0] = rings[i], [i1,y1] = rings[i+1];
+      const dh = -(i1-i0), dy = y1-y0, L = Math.hypot(dh,dy) || 1, nh = dy/L, ny = -dh/L;
+      const base = g.p.length/3; let acc = 0, prev = null;
+      for(let k=0;k<=N;k++){
+        const d = dirs[k % N], p0 = ptAt(d, i0), p1 = ptAt(d, i1);
+        if(prev) acc += Math.hypot(p0[0]-prev[0], p0[1]-prev[1]); prev = p0;
+        g.p.push(p0[0], y0, p0[1]); g.n.push(d[2]*nh, ny, d[3]*nh); g.t.push(acc*s, y0*s*2.2);
+        g.p.push(p1[0], y1, p1[1]); g.n.push(d[2]*nh, ny, d[3]*nh); g.t.push(acc*s, y1*s*2.2);
+      }
+      for(let k=0;k<N;k++){ const a = base + k*2, b = a + 2; g.i.push(a, a+1, b, b, a+1, b+1); }
+    }
+    // 上下面（扇形）
+    for(const [k,ny] of [[rings.length-1,1],[0,-1]]){
+      const [inn,y] = rings[k], base = g.p.length/3;
+      g.p.push(0, y, cz); g.n.push(0, ny, 0); g.t.push(0, cz*s*1.3);
+      for(let j=0;j<N;j++){ const p = ptAt(dirs[j], inn); g.p.push(p[0], y, p[1]); g.n.push(0, ny, 0); g.t.push(p[0]*s, p[1]*s*1.3); }
+      for(let j=0;j<N;j++) g.i.push(base, base + 1 + j, base + 1 + (j+1)%N);
+    }
+  }
+
+  /* ================= 矩陣 ================= */
+  const M4 = {
+    I: () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1],
+    mul(a,b){ const o = new Array(16);
+      for(let c=0;c<4;c++) for(let r=0;r<4;r++){ let s=0; for(let k=0;k<4;k++) s += a[k*4+r]*b[c*4+k]; o[c*4+r] = s; } return o; },
+    T: (x,y,z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1],
+    S: (x,y,z) => [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1],
+    Rz(a){ const c=Math.cos(a), s=Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; },
+    persp(f, asp, n, fa){ const t = 1/Math.tan(f/2); return [t/asp,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]; },
+    look(e, c, up){
+      const z = v3.norm(v3.sub(e,c)), x = v3.norm(v3.cross(up,z)), y = v3.cross(z,x);
+      return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -v3.dot(x,e),-v3.dot(y,e),-v3.dot(z,e),1];
+    },
+    nmat(m){
+      const a=m[0],b=m[1],c=m[2], d=m[4],e=m[5],f=m[6], g=m[8],h=m[9],i=m[10];
+      const C00=e*i-h*f, C01=-(b*i-h*c), C02=b*f-e*c, C10=-(d*i-g*f), C11=a*i-g*c, C12=-(a*f-d*c),
+            C20=d*h-g*e, C21=-(a*h-g*b), C22=a*e-d*b, det=a*C00+d*C01+g*C02 || 1;
+      return [C00/det,C10/det,C20/det, C01/det,C11/det,C21/det, C02/det,C12/det,C22/det];
+    }
+  };
+
+  /* ================= 材質貼圖：實木／大理石 ================= */
+  function seeded(str){
+    let h = 2166136261; for(const ch of str){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => { h |= 0; h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function makeWood(cols, seed){
+    const T = 512, o = document.createElement('canvas'); o.width = o.height = T;
+    const x = o.getContext('2d'), [base, dark, light, deep] = cols, rnd = seeded(seed);
+    x.fillStyle = base; x.fillRect(0,0,T,T);
+    for(let i=0;i<26;i++){
+      const y = rnd()*T, h = 10 + rnd()*44, col = rnd()<.55 ? light : dark, a = rnd()*.45+.2;
+      for(const off of [-T,0,T]){
+        const g = x.createLinearGradient(0,y+off,0,y+off+h);
+        g.addColorStop(0, col+'00'); g.addColorStop(.5, col + Math.round(a*255).toString(16).padStart(2,'0')); g.addColorStop(1, col+'00');
+        x.fillStyle = g; x.fillRect(0,y+off,T,h);
+      }
+    }
+    const arch = (X, c0, wd, amp) => amp*Math.exp(-((X-c0)*(X-c0))/(2*wd*wd));
+    for(let i=0;i<170;i++){
+      const y0 = rnd()*T, a = 1 + rnd()*4, k1 = 1 + (rnd()*3|0), k2 = 3 + (rnd()*5|0), ph = rnd()*6.28;
+      const c0 = rnd()*T, wd = 40 + rnd()*80, amp = rnd()<.35 ? rnd()*18 + 6 : 0;
+      x.strokeStyle = rnd()<.78 ? dark : (rnd()<.5 ? light : deep);
+      x.globalAlpha = .1 + rnd()*.4; x.lineWidth = .35 + rnd()*1.4;
+      for(const off of [-T,0,T]) for(const sh of [-T,0,T]){
+        x.beginPath();
+        for(let X=0; X<=T; X+=4){ const y = y0 + off + a*Math.sin(X/T*TAU*k1 + ph) + a*.35*Math.sin(X/T*TAU*k2 + ph*2) - arch(X+sh, c0, wd, amp); X ? x.lineTo(X,y) : x.moveTo(X,y); }
+        x.stroke();
+      }
+    }
+    for(let i=0;i<1400;i++){ x.globalAlpha = .12 + rnd()*.28; x.fillStyle = rnd()<.85 ? deep : dark; x.fillRect(rnd()*T, rnd()*T, 2 + rnd()*7, .6 + rnd()*.4); }
+    for(let i=0;i<90;i++){ x.globalAlpha = .06 + rnd()*.1; x.fillStyle = light; x.fillRect(rnd()*T, rnd()*T, 4 + rnd()*10, 1.2 + rnd()*1.5); }
+    x.globalAlpha = 1;
+    return o;
+  }
+  function makeMarble(){
+    const T = 512, o = document.createElement('canvas'); o.width = o.height = T;
+    const x = o.getContext('2d'), rnd = seeded('marble');
+    x.fillStyle = '#f1eee9'; x.fillRect(0,0,T,T);
+    for(let i=0;i<40;i++){ const g = x.createRadialGradient(rnd()*T, rnd()*T, 0, rnd()*T, rnd()*T, 60+rnd()*140);
+      g.addColorStop(0, rnd()<.5 ? 'rgba(225,218,210,.5)' : 'rgba(250,248,245,.6)'); g.addColorStop(1,'rgba(240,236,230,0)');
+      x.fillStyle = g; x.fillRect(0,0,T,T); }
+    x.shadowColor = 'rgba(130,120,110,.6)'; x.shadowBlur = 6;
+    for(let i=0;i<30;i++){
+      const px = rnd()*T, py = rnd()*T, ang = rnd()*TAU, lw = .4 + rnd()*2.2, a = .18 + rnd()*.45, len = 30 + (rnd()*60|0);
+      x.strokeStyle = `rgba(${110+rnd()*40|0},${105+rnd()*30|0},${100+rnd()*30|0},${a})`; x.lineWidth = lw;
+      for(const ox of [-T,0,T]) for(const oy of [-T,0,T]){
+        let qx = px+ox, qy = py+oy, qa = ang; const r2 = seeded('v'+i);
+        x.beginPath(); x.moveTo(qx,qy);
+        for(let s=0;s<len;s++){ qa += (r2()-.5)*.28; qx += Math.cos(qa)*8; qy += Math.sin(qa)*8; x.lineTo(qx,qy); }
+        x.stroke();
+      }
+    }
+    x.shadowBlur = 0;
+    return o;
+  }
+
+  /* ================= WebGL ================= */
+  const cv = $('gl'), ov = $('ov'), octx = ov.getContext('2d');
+  let gl = null, glOK = false, P = null, U = {};
+  let M = {}, tex = {};
+  const VS_SRC = `
+    attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUv;
+    uniform mat4 uModel, uVP; uniform mat3 uNmat;
+    varying vec3 vW, vN; varying vec2 vUv;
+    void main(){ vec4 wp = uModel*vec4(aPos,1.0); vW = wp.xyz; vN = uNmat*aNor; vUv = aUv; gl_Position = uVP*wp; }`;
+  const FS_SRC = `
+    precision highp float;
+    varying vec3 vW, vN; varying vec2 vUv;
+    uniform vec3 uEye, uColor; uniform int uKind; uniform float uRough, uAlpha, uClear; uniform sampler2D uTex;
+    vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
+    float boxm(float az, float el, float a0, float a1, float e0, float e1, float s){
+      return smoothstep(a0-s,a0+s,az)*(1.-smoothstep(a1-s,a1+s,az))*smoothstep(e0-s,e0+s,el)*(1.-smoothstep(e1-s,e1+s,el));
+    }
+    // 攝影棚環境：深色背景＋多盞柔光箱，讓鏡面金屬出現清楚的明暗條紋
+    vec3 env(vec3 d, float blur){
+      float el = asin(clamp(d.y,-1.,1.)), az = atan(d.x, d.z), s = .025 + blur*.55, k = 1. - blur*.55;
+      vec3 sky = mix(vec3(.05,.048,.05), vec3(.42,.42,.44), smoothstep(.0,1.2,el));
+      sky = mix(sky, vec3(.62,.58,.55), smoothstep(.12,.0,abs(el-.05))*.5);
+      vec3 flo = mix(vec3(.025,.016,.011), vec3(.30,.20,.13), smoothstep(-1.5,-.03,el));
+      vec3 c = mix(flo, sky, smoothstep(-.04-s,.04+s,el));
+      c += vec3(1.,.985,.96)*7.0*k*smoothstep(1.02-s,1.12+s,el);
+      c += vec3(1.,.97,.93)*7.5*k*boxm(az,el,-1.42,-1.02,.06,.78,s);
+      c += vec3(1.,.97,.93)*4.0*k*boxm(az,el,-.98,-.9,.1,.7,s);
+      c += vec3(.93,.96,1.)*5.0*k*boxm(az,el,1.18,1.36,-.06,.62,s);
+      c += vec3(1.,.95,.9)*1.5*k*boxm(abs(az),el,2.55,3.4,.12,.46,s);
+      c += vec3(1.)*2.2*k*boxm(az,el,-.5,.5,.2,.27,s);
+      c += vec3(1.,.9,.8)*1.2*k*boxm(az,el,.3,.75,.5,.85,s);
+      c += vec3(.55,.5,.46)*blur*.6;
+      return c;
+    }
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
+    void main(){
+      vec3 N = normalize(vN);
+      vec3 V = normalize(uEye - vW), R = reflect(-V, N);
+      float nv = max(dot(N,V), 0.);
+      vec3 L1 = normalize(vec3(-.55,.78,.45)), L2 = normalize(vec3(.75,.3,.5)), L3 = normalize(vec3(.1,.4,-1.));
+      vec3 H1 = normalize(L1+V), H2 = normalize(L2+V);
+      float d1 = max(dot(N,L1),0.), d2 = max(dot(N,L2),0.), d3 = max(dot(N,L3),0.);
+      vec3 col; float a = 1.;
+      if(uKind == 1){            // 亮面金屬
+        vec3 F0 = lin(uColor), F = F0 + (1.-F0)*pow(1.-nv, 5.);
+        col = env(R, uRough)*F;
+        col += F*(pow(max(dot(N,H1),0.), mix(1400., 90., uRough*4.))*6. + pow(max(dot(N,H2),0.), mix(700., 60., uRough*4.))*2.);
+        col += F0*.035*env(N, 1.);
+      } else if(uKind == 2){     // 銘牌：霧面金屬＋雕刻凹字
+        vec3 F0 = lin(uColor), F = F0 + (1.-F0)*pow(1.-nv, 5.);
+        float m = texture2D(uTex, vUv).a;
+        float brush = .94 + .06*sin(vUv.x*900. + sin(vUv.y*40.)*2.);
+        vec3 plate = env(R, uRough)*F*brush + F*pow(max(dot(N,H1),0.), 220.)*2.5 + F0*.05*env(N,1.);
+        vec3 cut = F0*(.015 + .05*d1) + env(R, .6)*F*.03;
+        col = mix(plate, cut, m);
+      } else if(uKind == 0){     // 實木／大理石＋亮光清漆
+        vec3 base = lin(texture2D(uTex, vUv).rgb);
+        vec3 dif = base*(.22*env(N,1.) + 1.05*d1*vec3(1.,.95,.88) + .35*d2*vec3(.88,.92,1.) + .18*d3);
+        float Fc = .04 + .96*pow(1.-nv, 5.);
+        col = dif + min(env(R, .12), vec3(1.8))*Fc*.55*uClear + pow(max(dot(N,H1),0.), 400.)*1.2*uClear;
+      } else {                   // 柔和陰影
+        float r = length(vUv*2.-1.);
+        a = pow(smoothstep(1.,0.,r), 1.6)*uAlpha;
+        gl_FragColor = vec4(uColor, a); return;
+      }
+      col = aces(col*1.05);
+      gl_FragColor = vec4(pow(col, vec3(1./2.2)), a);
+    }`;
+  function compile(vs, fs){
+    const mk = (t,s) => { const sh = gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function upload(g, mat){
+    const m = {mat, n:g.i.length, bufs:[]};
+    if(!m.n) return m;
+    const mk = (target, arr) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, arr, gl.STATIC_DRAW); m.bufs.push(b); return b; };
+    m.vb = mk(gl.ARRAY_BUFFER, new Float32Array(g.p)); m.nb = mk(gl.ARRAY_BUFFER, new Float32Array(g.n));
+    m.tb = mk(gl.ARRAY_BUFFER, new Float32Array(g.t)); m.ib = mk(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(g.i));
+    return m;
+  }
+  const freeMesh = m => m && m.bufs && m.bufs.forEach(b => gl.deleteBuffer(b));
+  function makeTex(canvas){
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic');
+    if(an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    return t;
+  }
+  function buildBaseTex(){
+    if(!glOK) return;
+    if(tex.base) gl.deleteTexture(tex.base);
+    tex.base = makeTex(S.base === 'marble' ? makeMarble() : makeWood(BASES[S.base], S.base));
+  }
+
+  /* ================= 場景配置（現代極簡造型） ================= */
+  const W3 = {};
+  function layout(){
+    W3.bh = .24; W3.ph = .07;                              // 實木厚板＋內縮懸浮底座
+    W3.hx = 1.32; W3.hz = .62; W3.bz = .16; W3.rc = .045;
+    W3.z1 = .17; W3.z2 = .33;
+    W3.rodR = .04; W3.postR = .05;
+    W3.Hp = .02 + C.reach*K + .32;
+    W3.reach = C.reach*K;
+  }
+  // 圓頭直桿
+  function rodProf(yA, yB, r){
+    const pr = [[0, yA]];
+    for(let k=1;k<=8;k++){ const a = -Math.PI/2 + k/8*Math.PI/2; pr.push([r*Math.cos(a), yA + r + r*Math.sin(a)]); }
+    for(let k=1;k<=8;k++){ const a = k/8*Math.PI/2; pr.push([r*Math.cos(a), yB - r + r*Math.sin(a)]); }
+    pr.push([0, yB]);
+    return pr;
+  }
+  // 倒角圓筒（配重套筒）
+  const sleeve = (y0, y1, R, ch) => [[0,y0],[R*.86,y0],[R,y0+ch],[R,y1-ch],[R*.86,y1],[0,y1]];
+  // 樞軸圓盤（軸向 z）＋中心蓋
+  function hub(gm, ga, R0, cy){
+    lathe(gm, [[0,-.045],[R0*.88,-.045],[R0,-.032],[R0,.032],[R0*.88,.045],[0,.045]], 40, {axisZ:true, cy});
+    lathe(ga, [[0,.04],[R0*.42,.04],[R0*.42,.052],[R0*.35,.058],[0,.058]], 28, {axisZ:true, cy});
+  }
+
+  function buildSticks(){
+    [M.s1m, M.s1a, M.s2m, M.s2a].forEach(freeMesh);
+    const a = C.a*K, r = W3.rodR, R = r*1.45;
+    // 下擺臂（樞軸在原點，關節在 −y）
+    let gm = Geo(), ga = Geo();
+    const yTop1 = (S.L/2 + S.p)*K, yLo1 = -a - .07;
+    lathe(gm, rodProf(yLo1, yTop1, r), 40);
+    hub(gm, ga, .072, 0);
+    lathe(gm, [[0,-.04],[.058,-.04],[.064,-.03],[.064,.03],[.058,.04],[0,.04]], 32, {axisZ:true, cy:-a});
+    lathe(gm, [[0,0],[.024,0],[.024,W3.z2 - W3.z1],[0,W3.z2 - W3.z1]], 20, {axisZ:true, cy:-a});
+    M.s1m = upload(gm, {kind:1, main:true, minR:.065}); M.s1a = upload(ga, {kind:1, accent:true});
+    // 上擺臂（關節在原點）
+    gm = Geo(); ga = Geo();
+    const yTop2 = (S.L/2 - S.q)*K, yBot2 = -(S.L/2 + S.q)*K;
+    lathe(gm, rodProf(yBot2, yTop2, r), 40);
+    hub(gm, ga, .064, 0);
+    M.s2m = upload(gm, {kind:1, main:true, minR:.065}); M.s2a = upload(ga, {kind:1, accent:true});
+  }
+  function buildStatic(){
+    [M.wood, M.plinth, M.stm, M.sta, M.plate].forEach(freeMesh);
+    const {bh, ph, hx, hz, bz, rc, Hp, z1, postR} = W3;
+    const wood = Geo(), plinth = Geo(), metal = Geo(), acc = Geo();
+    // 實木厚板：圓角、上緣細倒角
+    roundSlab(wood, [[0,-bh],[0,-.03],[.008,-.012],[.022,-.003],[.032,0]], hx, hz, rc, .5, bz);
+    // 內縮深色底座：營造懸浮感
+    roundSlab(plinth, [[0,-bh-ph],[0,-bh]], hx - .14, hz - .14, rc*.7, .5, bz);
+    // 立柱：嵌入式金屬圓盤＋直柱＋圓頂
+    lathe(acc, [[0,0],[.15,0],[.15,.01],[.142,.016],[0,.016]], 48);
+    const top = Hp + .07, pr = [[0,.016],[postR,.016],[postR, top - postR]];
+    for(let k=1;k<=8;k++){ const a = k/8*Math.PI/2; pr.push([postR*Math.cos(a), top - postR + postR*Math.sin(a)]); }
+    lathe(metal, pr, 40);
+    // 樞軸橫軸＋立柱前方軸承蓋
+    lathe(metal, [[0,0],[.026,0],[.026,z1 - .045],[0,z1 - .045]], 24, {axisZ:true, cy:Hp});
+    lathe(acc, [[0,.03],[.05,.03],[.055,.038],[.055,.054],[.05,.06],[0,.06]], 32, {axisZ:true, cy:Hp});
+    M.wood = upload(wood, {kind:0});
+    M.plinth = upload(plinth, {kind:1, plinth:true});
+    M.stm = upload(metal, {kind:1, main:true});
+    M.sta = upload(acc, {kind:1, accent:true});
+    const pl = Geo(); plateG(pl, 0, -bh*.5, bz + hz, .48, .088, .006);
+    M.plate = upload(pl, {kind:2, main:true, minR:.09});
+  }
+  // 銘牌：正面貼圖（u,v 0–1），側面取透明區
+  function plateG(g, cx, cy, cz, hw, hh, hd){
+    const ch = .006;   // 正面倒角
+    const face = [[-hw+ch,-hh+ch],[hw-ch,-hh+ch],[hw-ch,hh-ch],[-hw+ch,hh-ch]];
+    let base = g.p.length/3;
+    for(const [x,y] of face){ g.p.push(cx+x, cy+y, cz+hd); g.n.push(0,0,1); g.t.push((x+hw)/(2*hw), 1-(y+hh)/(2*hh)); }
+    g.i.push(base,base+1,base+2, base,base+2,base+3);
+    // 倒角斜面＋側面
+    const outer = [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]];
+    for(let k=0;k<4;k++){
+      const a = face[k], b = face[(k+1)%4], A = outer[k], B = outer[(k+1)%4];
+      const mx = (A[0]+B[0])/2, my = (A[1]+B[1])/2, L = Math.hypot(mx,my) || 1;
+      const nx = Math.abs(mx) > Math.abs(my) ? Math.sign(mx) : 0, ny = nx ? 0 : Math.sign(my);
+      base = g.p.length/3;
+      const bn = v3.norm([nx, ny, 1]);
+      for(const [p,z,n] of [[a,cz+hd,bn],[b,cz+hd,bn],[B,cz+hd-ch,bn],[A,cz+hd-ch,bn]]){ g.p.push(cx+p[0], cy+p[1], z); g.n.push(n[0],n[1],n[2]); g.t.push(.002,.5); }
+      g.i.push(base,base+1,base+2, base,base+2,base+3);
+      base = g.p.length/3;
+      for(const [p,z] of [[A,cz+hd-ch],[B,cz+hd-ch],[B,cz-hd],[A,cz-hd]]){ g.p.push(cx+p[0], cy+p[1], z); g.n.push(nx,ny,0); g.t.push(.002,.5); }
+      g.i.push(base,base+1,base+2, base,base+2,base+3);
+    }
+  }
+  function makePlateTex(){
+    const Wd = 1024, Ht = 256, o = document.createElement('canvas'); o.width = Wd; o.height = Ht;
+    const x = o.getContext('2d');
+    x.clearRect(0,0,Wd,Ht);
+    x.fillStyle = '#fff'; x.strokeStyle = '#fff';
+    // 內框細刻線
+    x.lineWidth = 4; x.beginPath(); x.roundRect ? x.roundRect(22, 22, Wd-44, Ht-44, 10) : x.rect(22,22,Wd-44,Ht-44); x.stroke();
+    // 草體字
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    let size = 150; x.font = `${size}px ${PLATE_FONT}`;
+    const w = x.measureText(PLATE_TEXT).width; if(w > Wd*.82){ size *= Wd*.82/w; x.font = `${size}px ${PLATE_FONT}`; }
+    x.fillText(PLATE_TEXT, Wd/2, Ht/2 + size*.04);
+    return o;
+  }
+  const PLATE_TEXT = 'Swing Sticks';
+  const PLATE_FONT = '"Segoe Script","Brush Script MT","Snell Roundhand","Apple Chancery","Lucida Handwriting","Dancing Script","URW Chancery L",cursive';
+  function buildPlateTex(){
+    if(!glOK) return;
+    if(tex.plate) gl.deleteTexture(tex.plate);
+    tex.plate = makeTex(makePlateTex());
+  }
+  function buildAll(){ coeffs(); layout(); if(!glOK) return; buildStatic(); buildSticks(); }
+
+  function initGL(){
+    try{
+      gl = cv.getContext('webgl', {antialias:true, alpha:true, premultipliedAlpha:false});
+      if(!gl || !gl.getExtension('OES_element_index_uint')) throw new Error('no webgl');
+      P = compile(VS_SRC, FS_SRC);
+      for(const k of ['aPos','aNor','aUv']) U[k] = gl.getAttribLocation(P, k);
+      for(const k of ['uModel','uVP','uNmat','uEye','uColor','uKind','uTex','uRough','uAlpha','uClear']) U[k] = gl.getUniformLocation(P, k);
+      glOK = true;
+      const q = Geo(); for(const [x,z,u,v] of [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]]){ q.p.push(x,0,z); q.n.push(0,1,0); q.t.push(u,v); } q.i.push(0,1,2, 0,2,3);
+      M.shadow = upload(q, {kind:3});
+      buildBaseTex(); buildPlateTex();
+      if(document.fonts && document.fonts.load) document.fonts.load('150px ' + PLATE_FONT, PLATE_TEXT).then(buildPlateTex).catch(()=>{});
+      cv.style.display = 'block'; $('nogl').style.display = 'none';
+    }catch(err){
+      glOK = false; cv.style.display = 'none'; ov.style.display = 'none'; $('nogl').style.display = 'block';
+    }
+  }
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
+  cv.addEventListener('webglcontextrestored', () => { initGL(); buildAll(); W = 0; resize(); });
+
+  /* ================= 相機與繪製 ================= */
+  const VIEW0 = {yaw:.38, pitch:.14};
+  const view = {yaw:VIEW0.yaw, pitch:VIEW0.pitch, vel:0, home:0};
+  const FOV = 30*Math.PI/180;
+  let W = 0, H = 0, dpr = 1, VP = null, eye = [0,0,5], cam = {}, pxScale = 1, CW = 0, CH = 0;
+  const ch = $('chart'), cx = ch.getContext('2d');
+  function resize(){
+    const nd = Math.min(2, window.devicePixelRatio || 1), nW = cv.parentElement.clientWidth || 320;
+    let nH;
+    if(document.body.classList.contains('focus')){
+      const card = $('stageCard'), cst = getComputedStyle(card);
+      let used = parseFloat(cst.paddingTop) + parseFloat(cst.paddingBottom) + 8;
+      for(const el of card.children){
+        if(el.contains(cv) || el.offsetParent === null || getComputedStyle(el).position === 'absolute') continue;
+        const st = getComputedStyle(el); used += el.offsetHeight + parseFloat(st.marginTop||0) + parseFloat(st.marginBottom||0);
+      }
+      nH = Math.round(clamp(window.innerHeight - used, 160, nW*1.1));
+    } else nH = Math.round(nW < 560 ? nW*1.08 : Math.min(nW*.86, window.innerHeight*.78));
+    if(nW === W && nH === H && nd === dpr && ch.clientWidth === CW) return;
+    dpr = nd; W = nW; H = nH;
+    for(const c of [cv, ov]){ c.style.height = H+'px'; c.width = Math.round(W*dpr); c.height = Math.round(H*dpr); }
+    ov.style.width = W+'px';
+    CW = ch.clientWidth; CH = Math.round(Math.max(150, CW*.36));
+    ch.style.height = CH+'px'; ch.width = Math.round(CW*dpr); ch.height = Math.round(CH*dpr);
+  }
+  function setupCamera(){
+    const asp = W/H, th = Math.tan(FOV/2), {Hp, reach, bh, ph, hx, hz, bz} = W3;
+    const yLo = -bh - ph - .32, yHi = Hp + Math.max(reach, .36) + .1;
+    const sxw = Math.max(reach + .2, hx), cyw = Math.abs(Math.cos(view.yaw)), syw = Math.abs(Math.sin(view.yaw));
+    const halfW = sxw*cyw + (hz + bz)*syw + .1, halfH = (yHi - yLo)/2 + (hz + bz)*Math.sin(Math.max(0, view.pitch))*.4;
+    const dist = Math.max(halfH/th, halfW/(th*asp))*.98 + (hz*cyw + sxw*syw)*.3;
+    const tgt = [0, (yHi + yLo)/2, bz*.5], cp = Math.cos(view.pitch);
+    eye = [tgt[0] + dist*Math.sin(view.yaw)*cp, tgt[1] + dist*Math.sin(view.pitch), tgt[2] + dist*Math.cos(view.yaw)*cp];
+    VP = M4.mul(M4.persp(FOV, asp, .1, 80), M4.look(eye, tgt, [0,1,0]));
+    const f = v3.norm(v3.sub(tgt, eye)), r = v3.norm(v3.cross(f, [0,1,0])), u = v3.cross(r, f);
+    cam = {f, r, u, th, asp}; pxScale = H/(2*th);
+  }
+  function project(p){
+    const m = VP, x = p[0], y = p[1], z = p[2];
+    const X = m[0]*x + m[4]*y + m[8]*z + m[12], Y = m[1]*x + m[5]*y + m[9]*z + m[13], Wc = m[3]*x + m[7]*y + m[11]*z + m[15];
+    return {x:(X/Wc*.5 + .5)*W, y:(1 - (Y/Wc*.5 + .5))*H, w:Wc};
+  }
+  const uDir = t => [Math.sin(t), -Math.cos(t), 0];
+  function pts(){
+    const O = [0, W3.Hp, W3.z1], u1 = uDir(S.t1), u2 = uDir(S.t2), aK = C.a*K;
+    const J = [O[0] + u1[0]*aK, O[1] + u1[1]*aK, W3.z2];
+    const r1 = (S.L/2 + S.p)*K, r2a = (S.L/2 - S.q)*K, r2b = (S.L/2 + S.q)*K;
+    return {
+      O, J, u1, u2,
+      s1: [[O[0] - u1[0]*r1, O[1] - u1[1]*r1, W3.z1], [O[0] + u1[0]*(aK + .07), O[1] + u1[1]*(aK + .07), W3.z1]],
+      s2: [[J[0] - u2[0]*r2a, J[1] - u2[1]*r2a, W3.z2], [J[0] + u2[0]*r2b, J[1] + u2[1]*r2b, W3.z2]]
+    };
+  }
+  function drawMesh(m, model, over){
+    if(!m || !m.n) return;
+    const mat = Object.assign({}, m.mat, over || {}), mt = METALS[S.metal];
+    let color = mat.color || [1,1,1], rough = mat.rough == null ? .05 : mat.rough;
+    if(mat.main){ color = mt.c; rough = Math.max(mt.r, mat.minR || 0); }
+    if(mat.accent){ const ti = S.metal === 'titan'; color = ti ? [.97,.965,.955] : [.15,.15,.16]; rough = ti ? .02 : .07; }
+    if(mat.plinth){ color = [.1,.1,.11]; rough = .22; }
+    gl.uniformMatrix4fv(U.uModel, false, model);
+    gl.uniformMatrix3fv(U.uNmat, false, M4.nmat(model));
+    gl.uniform1i(U.uKind, mat.kind);
+    gl.uniform3fv(U.uColor, color);
+    gl.uniform1f(U.uRough, rough);
+    gl.uniform1f(U.uAlpha, mat.alpha == null ? 1 : mat.alpha);
+    gl.uniform1f(U.uClear, S.base === 'marble' ? 1.15 : .9);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mat.kind === 2 ? tex.plate : tex.base); gl.uniform1i(U.uTex, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.enableVertexAttribArray(U.aPos); gl.vertexAttribPointer(U.aPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.enableVertexAttribArray(U.aNor); gl.vertexAttribPointer(U.aNor, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.tb); gl.enableVertexAttribArray(U.aUv); gl.vertexAttribPointer(U.aUv, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+    gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+  }
+  function render(){
+    setupCamera();
+    if(!glOK) return;
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(P);
+    gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform3fv(U.uEye, eye);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE);
+    const I = M4.I();
+    for(const k of ['wood','plinth','stm','sta','plate']) drawMesh(M[k], I);
+    const p = pts();
+    const M1 = M4.mul(M4.T(p.O[0], p.O[1], W3.z1), M4.Rz(S.t1));
+    const M2 = M4.mul(M4.T(p.J[0], p.J[1], W3.z2), M4.Rz(S.t2));
+    drawMesh(M.s1m, M1); drawMesh(M.s1a, M1);
+    drawMesh(M.s2m, M2); drawMesh(M.s2a, M2);
+    // 柔和陰影
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    const shc = [.1,.07,.05];
+    drawMesh(M.shadow, M4.mul(M4.T(0, -W3.bh - W3.ph - .004, W3.bz), M4.S(W3.hx*1.25, 1, W3.hz*1.45)), {color:shc, alpha:.45});
+    drawMesh(M.shadow, M4.mul(M4.T(.04, .018, .02), M4.S(.2, 1, .2)), {color:shc, alpha:.3});
+    for(const seg of [p.s1, p.s2]){
+      const lim = W3.hx - .12;
+      const x0 = clamp(Math.min(seg[0][0], seg[1][0]), -lim, lim), x1 = clamp(Math.max(seg[0][0], seg[1][0]), -lim, lim);
+      if(x1 - x0 < .02 && Math.abs(x0) >= lim - .001) continue;
+      const hLow = Math.min(seg[0][1], seg[1][1]), a = .26/(1 + Math.max(0, hLow)*.9);
+      drawMesh(M.shadow, M4.mul(M4.T((x0 + x1)/2 + .06, .004, W3.bz + .08), M4.S(Math.max(.12, (x1 - x0)/2 + .12), 1, .15)), {color:shc, alpha:a});
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+
+  /* ================= 疊加層：軌跡、拖曳資訊、狀態 ================= */
+  const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+  function drawOverlay(){
+    const c = octx, hc = document.body.classList.contains('hc');
+    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
+    if(!VP) return;
+    if(S.trail && trail.length > 1){
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      for(const [key, col] of [[0, hc ? '#003f9e' : 'rgba(79,134,192,'], [1, hc ? '#a0002e' : 'rgba(201,101,122,']]){
+        let prev = null;
+        for(let i=0;i<trail.length;i++){
+          const q = project(trail[i][key]);
+          if(prev){
+            const a = i/trail.length;
+            c.strokeStyle = hc ? col : col + (a*.75).toFixed(3) + ')';
+            c.globalAlpha = hc ? a : 1;
+            c.lineWidth = .8 + a*2.2;
+            c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(q.x, q.y); c.stroke();
+          }
+          prev = q;
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    c.font = '600 13px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+    c.fillStyle = hc ? '#000' : 'rgba(58,47,42,.78)'; c.textAlign = 'left';
+    c.fillText(S.ideal ? '理想模式：E 守恆' : `c = ${S.c.toFixed(3)} /s${S.drive ? '　電磁驅動 ON' : ''}`, 12, 20);
+    if(!S.running){ c.fillStyle = css('--accent'); c.textAlign = 'right'; c.fillText('❚❚ 已暫停', W-12, 20); c.textAlign = 'left'; }
+    c.font = '12px sans-serif'; c.fillStyle = hc ? '#000' : 'rgba(58,47,42,.55)';
+    c.fillText(`L = ${(S.L*100).toFixed(0)} cm　p = ${(S.p*100).toFixed(1)} cm`, 12, H-10);
+    if(S.drag){
+      const p = pts(), seg = S.drag.stick === 1 ? p.s1 : p.s2, piv = project(S.drag.stick === 1 ? p.O : p.J);
+      const en = energy(), th = S.drag.stick === 1 ? S.t1 : S.t2;
+      const txt = `θ${S.drag.stick === 1 ? '₁' : '₂'} = ${(wrap(th)*180/Math.PI).toFixed(0)}°　PE = ${(en.pe*1000).toFixed(1)} mJ`;
+      c.font = '600 13px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+      const tw = c.measureText(txt).width + 16;
+      const tx = clamp(piv.x - tw/2, 6, W - tw - 6), ty = clamp(piv.y - 52, 28, H - 40);
+      c.fillStyle = hc ? '#fff' : 'rgba(255,253,250,.95)'; c.strokeStyle = css('--accent'); c.lineWidth = 1.5;
+      c.beginPath(); c.roundRect ? c.roundRect(tx, ty, tw, 26, 13) : c.rect(tx, ty, tw, 26); c.fill(); c.stroke();
+      c.fillStyle = css('--ink'); c.fillText(txt, tx+8, ty+18);
+      const a = project(seg[0]), b = project(seg[1]);
+      c.strokeStyle = css('--accent'); c.globalAlpha = .55; c.lineWidth = 6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); c.globalAlpha = 1;
+    }
+  }
+
+  /* ================= 能量曲線與面板 ================= */
+  function drawChart(){
+    if(document.body.classList.contains('focus')) return;
+    const c = cx; c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,CW,CH);
+    const padL=44, padR=10, padT=10, padB=22, w=CW-padL-padR, h=CH-padT-padB;
+    let maxE = S.E0; for(const s of S.hist) if(s.t > maxE) maxE = s.t;
+    maxE = maxE > 1e-9 ? maxE*1.15 : 1;
+    c.strokeStyle = css('--line'); c.lineWidth = 1; c.fillStyle = css('--muted'); c.font = '11px sans-serif';
+    for(let k=0;k<=4;k++){ const y = padT + h - h*k/4; c.beginPath(); c.moveTo(padL,y); c.lineTo(padL+w,y); c.stroke(); c.fillText((maxE*k/4*1000).toFixed(1), 4, y+4); }
+    c.fillText('mJ', 4, CH-6); c.fillText('← 最近約 10 秒 →', padL + w/2 - 45, CH-6);
+    const Y = v => padT + h - (v/maxE)*h;
+    if(S.E0 > 0){ c.setLineDash([6,4]); c.strokeStyle = css('--loss'); c.lineWidth = 1.5; c.beginPath(); c.moveTo(padL,Y(S.E0)); c.lineTo(padL+w,Y(S.E0)); c.stroke(); c.setLineDash([]); }
+    const N = 600, hs = S.hist;
+    const line = (key,col,lw) => { if(hs.length<2) return; c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+      hs.forEach((s,i) => { const x = padL + w*(i + N - hs.length)/(N-1); i ? c.lineTo(x,Y(s[key])) : c.moveTo(x,Y(s[key])); }); c.stroke(); };
+    line('k', css('--ke'), 1.8); line('p', css('--pe'), 1.8); line('t', css('--tot'), 2.4);
+  }
+  let panelT = 0;
+  function updatePanel(en, force){
+    const t = now(); if(!force && t - panelT < 80) return; panelT = t;
+    const E = en.ke + en.pe, E0 = S.E0, ref = Math.max(E0, E, 1e-12);
+    const mJ = v => (v*1000).toFixed(2)+' mJ';
+    const set = (id,v) => $(id).style.width = clamp(v/ref*100, 0, 100).toFixed(1)+'%';
+    set('bKE',en.ke); set('bPE',en.pe); set('bE',E); set('bL',S.lossE); set('bD',S.driveE);
+    $('vKE').textContent = mJ(en.ke); $('vPE').textContent = mJ(en.pe); $('vE').textContent = mJ(E);
+    $('vL').textContent = mJ(S.lossE); $('vD').textContent = mJ(S.driveE);
+    $('sE0').textContent = (E0*1000).toFixed(2);
+    const pct = E0 > 1e-9 ? E/E0*100 : 100;
+    $('sPct').textContent = E0 > 1e-9 ? pct.toFixed(1)+'%' : '—';
+    $('sBal').textContent = E0 > 1e-9 ? ((E - (E0 - S.lossE + S.driveE))/E0*100).toFixed(3) : '0.000';
+    $('sA1').textContent = (wrap(S.t1)*180/Math.PI).toFixed(0)+'°';
+    $('sA2').textContent = (wrap(S.t2)*180/Math.PI).toFixed(0)+'°';
+    $('sTime').textContent = S.time.toFixed(1)+' s';
+    if(document.body.classList.contains('focus')){
+      $('fKE').textContent = (en.ke*1000).toFixed(1); $('fPE').textContent = (en.pe*1000).toFixed(1); $('fE').textContent = (E*1000).toFixed(1);
+      $('fPct').textContent = E0 > 1e-9 ? pct.toFixed(1)+'%' : '—';
+      const w = (id,v) => $(id).style.width = clamp(v/ref*100, 0, 100).toFixed(1)+'%';
+      w('fbKE',en.ke); w('fbPE',en.pe); w('fbE',E); $('fbP').style.width = clamp(pct, 0, 100).toFixed(1)+'%';
+    }
+  }
+
+  /* ================= 互動：拖曳擺臂／旋轉視角 ================= */
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  let drag = null;
+  function pt(e){ const r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+  function segDist(p, a, b){
+    const dx = b.x - a.x, dy = b.y - a.y, L2 = dx*dx + dy*dy || 1;
+    const t = clamp(((p.x - a.x)*dx + (p.y - a.y)*dy)/L2, 0, 1);
+    return {d:Math.hypot(p.x - a.x - dx*t, p.y - a.y - dy*t), t};
+  }
+  function hit(p){
+    if(!VP) return null;
+    const q = pts(), tol = coarse ? 26 : 15;
+    let best = null;
+    for(const [k, seg] of [[2, q.s2], [1, q.s1]]){
+      const a = project(seg[0]), b = project(seg[1]), r = segDist(p, a, b);
+      const rpx = W3.rodR*pxScale/a.w;
+      if(r.d <= Math.max(tol, rpx*2.2) && (!best || r.d < best.d - 4)) best = {stick:k, d:r.d};
+    }
+    return best;
+  }
+  function rayPlane(p, z){
+    const nx = (p.x/W)*2 - 1, ny = 1 - (p.y/H)*2;
+    const d = v3.norm(v3.add(cam.f, v3.add(v3.sc(cam.r, nx*cam.th*cam.asp), v3.sc(cam.u, ny*cam.th))));
+    if(Math.abs(d[2]) < .12) return null;
+    const t = (z - eye[2])/d[2]; if(t <= 0) return null;
+    return v3.add(eye, v3.sc(d, t));
+  }
+  const angTo = (C0, P0) => Math.atan2(P0[0] - C0[0], -(P0[1] - C0[1]));
+  cv.addEventListener('pointerdown', e => {
+    if(drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const p = pt(e), h = hit(p);
+    drag = {id:e.pointerId, type:e.pointerType, x:p.x, y:p.y, lx:p.x, ly:p.y, lt:now(), stick: h ? h.stick : 0};
+    if(h){
+      const q = pts(), z = h.stick === 1 ? W3.z1 : W3.z2, P0 = rayPlane(p, z), C0 = h.stick === 1 ? q.O : q.J;
+      const th = h.stick === 1 ? S.t1 : S.t2;
+      drag.off = P0 ? wrap(th - angTo(C0, P0)) : 0;
+      S.drag = {stick:h.stick}; S.w1 = 0; S.w2 = 0;
+      e.preventDefault();
+      if(navigator.vibrate && e.pointerType === 'touch') navigator.vibrate(8);
+    }
+    view.vel = 0;
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    cv.classList.add('dragging');
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = pt(e);
+    if(!drag){ cv.style.cursor = hit(p) ? 'grab' : 'move'; return; }
+    if(e.pointerId !== drag.id) return;
+    const t = now();
+    if(drag.stick){
+      const q = pts(), z = drag.stick === 1 ? W3.z1 : W3.z2, P0 = rayPlane(p, z);
+      if(P0){
+        const C0 = drag.stick === 1 ? q.O : q.J, th = angTo(C0, P0) + drag.off;
+        if(drag.stick === 1) S.t1 = th; else S.t2 = th;
+      }
+      S.w1 = 0; S.w2 = 0; resetE0(); markPreset(null); S.lastPreset = null;
+    } else {
+      const k = 5.4/Math.max(260, W), dx = p.x - drag.lx, dy = p.y - drag.ly;
+      view.yaw -= dx*k;
+      if(drag.type !== 'touch') view.pitch = clamp(view.pitch + dy*k*.8, -.08, .8);
+      const inst = -dx*k/Math.max(1/120, (t - drag.lt)/1000);
+      view.vel = view.vel*.6 + inst*.4; view.home = 0;
+    }
+    drag.lx = p.x; drag.ly = p.y; drag.lt = t;
+  });
+  const endDrag = e => {
+    if(!drag || (e && e.pointerId !== drag.id)) return;
+    if(drag.stick){ S.drag = null; S.w1 = 0; S.w2 = 0; resetE0(); }
+    else if(now() - drag.lt > 90) view.vel = 0;
+    drag = null; cv.classList.remove('dragging');
+  };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('lostpointercapture', endDrag);
+  cv.addEventListener('touchstart', e => {
+    if(e.touches.length > 1) return;
+    const r = cv.getBoundingClientRect(), t = e.touches[0];
+    if(hit({x:t.clientX - r.left, y:t.clientY - r.top})) e.preventDefault();
+  }, {passive:false});
+  cv.addEventListener('touchmove', e => { if(S.drag) e.preventDefault(); }, {passive:false});
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  function updateView(dt){
+    if(drag && !drag.stick) return;
+    view.yaw += view.vel*dt; view.vel *= Math.pow(.04, dt); if(Math.abs(view.vel) < .01) view.vel = 0;
+    if(S.spin && !reduceMotion.matches && !drag) view.yaw += dt*.2;
+    if(view.home > 0){
+      const k = 1 - Math.pow(.0008, dt);
+      const dy = ((VIEW0.yaw - view.yaw) % TAU + TAU*1.5) % TAU - Math.PI;
+      view.yaw += dy*k; view.pitch += (VIEW0.pitch - view.pitch)*k;
+      view.home -= dt; if(Math.abs(dy) < .002 && Math.abs(VIEW0.pitch - view.pitch) < .002) view.home = 0;
+    }
+  }
+
+  /* ================= 控制項 ================= */
+  function togglePause(){ S.running = !S.running; $('pauseBtn').textContent = S.running ? '❚❚ 暫停' : '▶ 繼續'; }
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => preset(b.dataset.preset)));
+  $('pauseBtn').addEventListener('click', togglePause);
+  $('resetBtn').addEventListener('click', () => { S.t1 = 0; S.t2 = 0; S.w1 = 0; S.w2 = 0; resetE0(); markPreset(null); S.lastPreset = null; });
+  const bind = (id, out, fmt, fn) => {
+    const el = $(id); const upd = () => { const v = parseFloat(el.value); $(out).textContent = fmt(v); fn(v); };
+    el.addEventListener('input', upd); $(out).textContent = fmt(parseFloat(el.value));
+  };
+  const restart = () => { if(S.lastPreset) preset(S.lastPreset); else resetE0(); };
+  bind('LIn','LOut', v => v+' cm', v => { S.L = v/100; buildAll(); restart(); });
+  bind('pIn','pOut', v => v.toFixed(1)+' cm', v => { S.p = v/100; buildAll(); restart(); });
+  bind('cIn','cOut', v => v.toFixed(3)+' /s', v => { S.c = v; });
+  bind('spIn','spOut', v => v.toFixed(2)+'×', v => { S.speed = v; });
+  $('gIn').addEventListener('change', e => { S.g = parseFloat(e.target.value); resetE0(); });
+  function applyIdeal(){
+    S.ideal = $('idealIn').checked;
+    $('cIn').disabled = S.ideal; $('drvIn').disabled = S.ideal; $('drvLab').classList.toggle('off', S.ideal);
+    const e = energy(); S.E0 = e.ke + e.pe; S.Et = Math.max(S.Et, S.E0); S.lossE = 0; S.driveE = 0; S.hist = [];
+  }
+  $('idealIn').addEventListener('change', applyIdeal);
+  $('drvIn').addEventListener('change', e => { S.drive = e.target.checked; });
+  $('trailIn').addEventListener('change', e => { S.trail = e.target.checked; trail.length = 0; });
+
+  function setMetal(k){ S.metal = k; store.set('metal', k); document.querySelectorAll('[data-metal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.metal === k)); }
+  function setBase(k){ S.base = k; store.set('base', k); buildBaseTex(); document.querySelectorAll('[data-base]').forEach(b => b.setAttribute('aria-pressed', b.dataset.base === k)); }
+  document.querySelectorAll('[data-metal]').forEach(b => b.addEventListener('click', () => setMetal(b.dataset.metal)));
+  document.querySelectorAll('[data-base]').forEach(b => b.addEventListener('click', () => setBase(b.dataset.base)));
+  $('spinIn').checked = S.spin;
+  $('spinIn').addEventListener('change', e => { S.spin = e.target.checked; store.set('spin', S.spin); });
+  $('viewBtn').addEventListener('click', () => { view.vel = 0; view.home = 2.5; });
+
+  const hcBtn = $('hcBtn');
+  const setHC = on => { document.body.classList.toggle('hc', on); hcBtn.setAttribute('aria-pressed', on); hcBtn.textContent = on ? '一般模式' : '高對比模式'; };
+  setHC(!!store.get('hc', false));
+  hcBtn.addEventListener('click', () => { const on = !document.body.classList.contains('hc'); setHC(on); store.set('hc', on); });
+
+  /* ----- 專注模式 ----- */
+  function setFocus(on){
+    document.body.classList.toggle('focus', on);
+    $('focusBtn').setAttribute('aria-pressed', on);
+    $('focusBtn').textContent = on ? '✕ 離開專注' : '專注模式';
+    try{
+      if(on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+      if(!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    }catch(_){}
+    resize(); requestAnimationFrame(resize); setTimeout(resize, 250);
+    updatePanel(energy(), true);
+  }
+  $('focusBtn').addEventListener('click', () => setFocus(!document.body.classList.contains('focus')));
+  document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && document.body.classList.contains('focus')) setFocus(false); });
+
+  document.addEventListener('keydown', e => {
+    if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+    if(e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.key === 'Enter')) return;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if(e.code === 'Space'){ e.preventDefault(); togglePause(); }
+    else if(['1','2','3','4'].includes(e.key)) preset(['classic','gentle','invert','random'][+e.key - 1]);
+    else if(k === 'r') $('resetBtn').click();
+    else if(k === 'q'){ view.vel = 0; view.home = 0; view.yaw += .26; }
+    else if(k === 'e'){ view.vel = 0; view.home = 0; view.yaw -= .26; }
+    else if(k === 't'){ $('trailIn').click(); }
+    else if(k === 'f') setFocus(!document.body.classList.contains('focus'));
+    else if(k === 'escape' && document.body.classList.contains('focus')) setFocus(false);
+  });
+
+  /* ================= 主迴圈 ================= */
+  let last = now(), histT = 0;
+  function frame(){
+    const t = now(), dt = Math.min(1/30, Math.max(0, (t - last)/1000)); last = t;
+    if(S.running && !S.drag){
+      const T = dt*S.speed, nsub = Math.max(1, Math.ceil(T/.001)), h = T/nsub;
+      for(let k=0;k<nsub;k++) step(h);
+      histT += dt;
+      if(histT >= 1/60){ histT = 0; const e = energy(); S.hist.push({k:e.ke, p:e.pe, t:e.ke+e.pe}); if(S.hist.length > 600) S.hist.shift(); }
+      if(S.trail){ const q = pts(); trail.push([q.s2[0], q.s2[1]]); if(trail.length > 160) trail.shift(); }
+    }
+    updateView(dt);
+    render(); drawOverlay(); drawChart(); updatePanel(energy());
+    requestAnimationFrame(frame);
+  }
+  let rzT = 0;
+  const onResize = () => { cancelAnimationFrame(rzT); rzT = requestAnimationFrame(resize); };
+  if('ResizeObserver' in window) new ResizeObserver(onResize).observe(cv.parentElement);
+  window.addEventListener('resize', onResize);
+  document.addEventListener('visibilitychange', () => { last = now(); });
+
+  initGL();
+  buildAll(); resize();
+  setMetal(S.metal); setBase(S.base); applyIdeal(); preset('classic');
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
