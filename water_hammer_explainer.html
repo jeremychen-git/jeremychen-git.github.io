@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水錘效應（Water Hammer）圖解與互動模擬</title>
+<style>
+:root{
+  --bg:#f5f7fa;--card:#ffffff;--ink:#1d2733;--muted:#5b6878;--line:#d9e0e8;
+  --accent:#0b6bcb;--hi:#d63a2f;--lo:#1e6fd9;--ok:#1f8a4c;--warn:#b26a00;
+  --water:#7fb6e8;--pipe:#8a96a3;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#11161c;--card:#1a222b;--ink:#e6edf3;--muted:#9aa8b6;--line:#2e3a46;
+  --accent:#4ea1ff;--hi:#ff6b5e;--lo:#5aa2ff;--ok:#46c47e;--warn:#f0a640;--water:#3f78ad;--pipe:#6c7a88;}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+header{padding:20px 4px 8px}
+h1{font-size:1.7rem;margin:0 0 4px}
+h2{font-size:1.25rem;margin:0 0 10px;border-left:5px solid var(--accent);padding-left:10px}
+h3{font-size:1.05rem;margin:14px 0 6px}
+.sub{color:var(--muted);margin:0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+nav a{font-size:.85rem;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--accent);text-decoration:none;background:var(--card)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.lead{font-size:1.08rem;background:linear-gradient(90deg,rgba(11,107,203,.10),transparent);border-radius:8px;padding:10px 12px}
+ul{padding-left:1.2em;margin:6px 0} li{margin:3px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.phase{border:1px solid var(--line);border-radius:10px;padding:10px}
+.phase h4{margin:0 0 4px;font-size:.98rem}
+.phase p{margin:4px 0 0;font-size:.9rem;color:var(--muted)}
+svg text{font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:rgba(11,107,203,.10)}
+.tablewrap{overflow-x:auto}
+.formula{font-family:Consolas,"Cambria Math",monospace;background:rgba(127,127,127,.12);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:1.02rem;overflow-x:auto}
+.note{font-size:.88rem;color:var(--muted)}
+.warnbox{border-left:5px solid var(--warn);background:rgba(240,166,64,.12);padding:10px 12px;border-radius:6px;font-size:.92rem}
+/* simulator */
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin-bottom:10px}
+.ctl label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.ctl label span{font-weight:400;color:var(--accent);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%}
+.ctl select{width:100%;padding:5px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button{font:inherit;font-size:.9rem;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+canvas{width:100%;display:block;border-radius:8px;background:rgba(127,127,127,.06)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kpi b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted)}
+.legend{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+.bar{width:160px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--lo),#9aa5b1,var(--hi))}
+#wh-status{font-size:.92rem;min-height:1.5em}
+.tag{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-right:4px}
+.t-hi{color:var(--hi)} .t-ok{color:var(--ok)} .t-warn{color:var(--warn)}
+footer{font-size:.82rem;color:var(--muted);padding:10px 4px 30px}
+</style>
+</head>
+<body>
+<div class="wrap" id="wh-root">
+
+<header>
+  <h1>水錘效應（Water Hammer）圖解說明</h1>
+  <p class="sub">定義 → 發生機制 → 互動模擬 → 公式 → 影響因素 → 危害與對策 → 與電動水閥標準的關聯</p>
+  <nav aria-label="章節導覽">
+    <a href="#s1">1 定義</a><a href="#s2">2 四階段機制</a><a href="#s3">3 互動模擬</a>
+    <a href="#s4">4 關鍵公式</a><a href="#s5">5 影響因素</a><a href="#s6">6 危害</a>
+    <a href="#s7">7 防制對策</a><a href="#s8">8 與 60730-2-8 關聯</a>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section class="card" id="s1">
+  <h2>1. 什麼是水錘效應</h2>
+  <p class="lead">管路中流動的水被<strong>突然停止或改變流速</strong>（例如閥門快速關閉、泵浦突然停機），水柱的動能瞬間轉換為壓力能，形成一道以<strong>音速（約 1000～1400 m/s）</strong>在管內來回傳遞的<strong>壓力波</strong>，造成短暫但極高的壓力突升與突降。</p>
+  <ul>
+    <li><b>常見現象：</b>關水龍頭或洗衣機進水閥關閉時，牆內管路發出「砰／咚」的撞擊聲、管路震動。</li>
+    <li><b>本質：</b>水並非完全不可壓縮，管壁也有彈性 → 能量以「壓縮水＋撐大管壁」的彈性波形式儲存與傳遞。</li>
+    <li><b>關鍵特徵：</b>壓力突升量與「流速變化量」成正比，而與管路的靜態壓力無關。</li>
+  </ul>
+  <svg viewBox="0 0 900 170" width="100%" role="img" aria-label="閥門關閉時壓力波從閥門往上游傳遞示意圖">
+    <defs>
+      <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      <linearGradient id="gHi" x1="0" x2="1"><stop offset="0" stop-color="#7fb6e8"/><stop offset=".15" stop-color="#e2574c"/><stop offset="1" stop-color="#d63a2f"/></linearGradient>
+    </defs>
+    <rect x="10" y="20" width="110" height="130" rx="6" fill="none" stroke="#8a96a3" stroke-width="3"/>
+    <rect x="13" y="50" width="104" height="97" fill="#7fb6e8" opacity=".8"/>
+    <text x="65" y="40" text-anchor="middle" font-size="14" fill="currentColor">水源／水塔</text>
+    <rect x="120" y="80" width="420" height="40" fill="#7fb6e8"/>
+    <rect x="540" y="74" width="240" height="52" fill="url(#gHi)"/>
+    <rect x="120" y="80" width="660" height="40" fill="none" stroke="#8a96a3" stroke-width="3"/>
+    <rect x="780" y="62" width="26" height="76" fill="#444" rx="3"/>
+    <text x="793" y="55" text-anchor="middle" font-size="14" fill="currentColor">閥門突然關閉</text>
+    <g color="#1e6fd9"><line x1="250" y1="100" x2="330" y2="100" stroke="#1e6fd9" stroke-width="4" marker-end="url(#ar)"/></g>
+    <text x="290" y="145" text-anchor="middle" font-size="13" fill="currentColor">尚未收到訊號的水仍以 v₀ 前進</text>
+    <g color="#d63a2f"><line x1="600" y1="40" x2="520" y2="40" stroke="#d63a2f" stroke-width="4" marker-end="url(#ar)"/></g>
+    <text x="640" y="34" font-size="13" fill="#d63a2f">壓力波以速度 a 往上游傳</text>
+    <text x="660" y="150" text-anchor="middle" font-size="13" fill="currentColor">已停止的水被壓縮、管壁撐大（高壓區）</text>
+  </svg>
+</section>
+
+<!-- 2 -->
+<section class="card" id="s2">
+  <h2>2. 發生機制：一個週期的四個階段</h2>
+  <p class="note">情境：上游為定壓水源（水塔／大管網），下游閥門在 t = 0 瞬間關閉；管長 L，壓力波速 a。一個完整週期為 <b>4L/a</b>。紅色＝高於原壓力，藍色＝低於原壓力，灰藍＝原壓力。</p>
+  <div class="grid2">
+    <div class="phase">
+      <h4>① 0 ～ L/a：高壓波往上游</h4>
+      <svg viewBox="0 0 300 80" width="100%" aria-hidden="true">
+        <rect x="5" y="25" width="150" height="30" fill="#7fb6e8"/><rect x="155" y="20" width="135" height="40" fill="#d63a2f"/>
+        <rect x="290" y="12" width="8" height="56" fill="#444"/>
+        <line x1="40" y1="40" x2="90" y2="40" stroke="#1e3a5f" stroke-width="3" marker-end="url(#ar)" color="#1e3a5f"/>
+        <line x1="175" y1="8" x2="140" y2="8" stroke="#d63a2f" stroke-width="3" marker-end="url(#ar)" color="#d63a2f"/>
+        <text x="220" y="76" font-size="11" text-anchor="middle" fill="currentColor">v = 0，高壓、管壁膨脹</text>
+      </svg>
+      <p>閥前的水先停下並被後方來水擠壓，壓力突升 ΔP；此「停止訊號」以速度 a 往上游傳遞。</p>
+    </div>
+    <div class="phase">
+      <h4>② L/a ～ 2L/a：反射回原壓、水倒流</h4>
+      <svg viewBox="0 0 300 80" width="100%" aria-hidden="true">
+        <rect x="5" y="25" width="150" height="30" fill="#7fb6e8"/><rect x="155" y="20" width="135" height="40" fill="#d63a2f"/>
+        <rect x="290" y="12" width="8" height="56" fill="#444"/>
+        <line x1="110" y1="40" x2="60" y2="40" stroke="#1e3a5f" stroke-width="3" marker-end="url(#ar)" color="#1e3a5f"/>
+        <line x1="120" y1="8" x2="160" y2="8" stroke="#555" stroke-width="3" marker-end="url(#ar)" color="#555"/>
+        <text x="80" y="76" font-size="11" text-anchor="middle" fill="currentColor">壓力回到原值，水以 −v₀ 倒流</text>
+      </svg>
+      <p>波到達水源端，因水源壓力固定，管內高壓水往水源方向「卸壓」倒流，恢復原壓力的波往閥門傳回。</p>
+    </div>
+    <div class="phase">
+      <h4>③ 2L/a ～ 3L/a：低壓波往上游</h4>
+      <svg viewBox="0 0 300 80" width="100%" aria-hidden="true">
+        <rect x="5" y="25" width="150" height="30" fill="#7fb6e8"/><rect x="155" y="29" width="135" height="22" fill="#1e6fd9"/>
+        <rect x="290" y="12" width="8" height="56" fill="#444"/>
+        <line x1="90" y1="40" x2="40" y2="40" stroke="#1e3a5f" stroke-width="3" marker-end="url(#ar)" color="#1e3a5f"/>
+        <line x1="175" y1="8" x2="140" y2="8" stroke="#1e6fd9" stroke-width="3" marker-end="url(#ar)" color="#1e6fd9"/>
+        <text x="220" y="76" font-size="11" text-anchor="middle" fill="currentColor">v = 0，低壓、管壁收縮</text>
+      </svg>
+      <p>倒流的水離開已關閉的閥門，閥前產生負壓（低於原壓 ΔP）。若低於水的蒸氣壓，會發生<b>汽化／液柱分離</b>。</p>
+    </div>
+    <div class="phase">
+      <h4>④ 3L/a ～ 4L/a：恢復，再循環</h4>
+      <svg viewBox="0 0 300 80" width="100%" aria-hidden="true">
+        <rect x="5" y="25" width="150" height="30" fill="#7fb6e8"/><rect x="155" y="29" width="135" height="22" fill="#1e6fd9"/>
+        <rect x="290" y="12" width="8" height="56" fill="#444"/>
+        <line x1="40" y1="40" x2="90" y2="40" stroke="#1e3a5f" stroke-width="3" marker-end="url(#ar)" color="#1e3a5f"/>
+        <line x1="120" y1="8" x2="160" y2="8" stroke="#555" stroke-width="3" marker-end="url(#ar)" color="#555"/>
+        <text x="80" y="76" font-size="11" text-anchor="middle" fill="currentColor">水源補水，水再以 +v₀ 流向閥門</text>
+      </svg>
+      <p>水源把水「吸」回管內，壓力恢復；當波回到閥門時，狀態又回到 ①，下一個週期開始。摩擦與管壁阻尼使振盪逐漸衰減。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="card" id="s3">
+  <h2>3. 互動模擬：管內壓力波與閥前壓力波形</h2>
+  <p class="note">調整參數後按「播放」。上圖為管內壓力分佈（管壁膨脹已誇大顯示）及水流方向箭頭；下圖為<b>閥門入口側</b>的表壓力時間曲線。時間軸以慢動作播放。</p>
+
+  <div class="controls">
+    <div class="ctl"><label for="wh-preset">情境預設</label>
+      <select id="wh-preset">
+        <option value="custom">自訂</option>
+        <option value="house" selected>住宅銅管 15 m、電磁閥快速關閉</option>
+        <option value="ee">近似 Annex EE 回路：銅管 5 m、6 bar、2 m/s</option>
+        <option value="ball">馬達球閥：鋼管 30 m、關閉 5 s</option>
+        <option value="pvc">PVC 管 50 m、快速關閉</option>
+      </select></div>
+    <div class="ctl"><label for="wh-v">初始流速 v₀ <span id="wh-v-o"></span></label><input type="range" id="wh-v" min="0.2" max="4" step="0.1"></div>
+    <div class="ctl"><label for="wh-L">管長 L（閥門至水源） <span id="wh-L-o"></span></label><input type="range" id="wh-L" min="2" max="200" step="1"></div>
+    <div class="ctl"><label for="wh-a">壓力波速 a <span id="wh-a-o"></span></label><input type="range" id="wh-a" min="200" max="1450" step="10"></div>
+    <div class="ctl"><label for="wh-tc">閥門關閉時間 Tc <span id="wh-tc-o"></span></label><input type="range" id="wh-tc" min="0" max="100" step="1"></div>
+    <div class="ctl"><label for="wh-p0">靜態入口壓力 P₀（表壓） <span id="wh-p0-o"></span></label><input type="range" id="wh-p0" min="0.5" max="16" step="0.5"></div>
+  </div>
+
+  <div class="btns">
+    <button type="button" id="wh-play">▶ 播放</button>
+    <button type="button" class="ghost" id="wh-reset">⟲ 重設</button>
+    <button type="button" class="ghost" id="wh-step">⏭ 單步</button>
+  </div>
+
+  <canvas id="wh-pipe" height="190" aria-label="管內壓力分佈動畫"></canvas>
+  <div class="legend"><span>低於 P₀</span><span class="bar"></span><span>高於 P₀</span><span>｜時間 t = <b id="wh-t">0</b> ms｜閥門開度 <b id="wh-open">100</b> %</span></div>
+
+  <div class="kpis" aria-live="polite">
+    <div class="kpi"><small>Joukowsky 最大升壓 ΔP<sub>J</sub></small><b id="k-dpj">–</b></div>
+    <div class="kpi"><small>臨界關閉時間 2L/a</small><b id="k-tcrit">–</b></div>
+    <div class="kpi"><small>模擬閥前最高壓力（表壓）</small><b id="k-pmax">–</b></div>
+    <div class="kpi"><small>模擬閥前最低壓力（表壓）</small><b id="k-pmin">–</b></div>
+  </div>
+  <div id="wh-status" aria-live="polite"></div>
+
+  <canvas id="wh-chart" height="260" aria-label="閥前壓力時間曲線"></canvas>
+  <p class="note">模型假設：一維線性彈性水錘、閥門開度隨時間線性關閉、上游定壓水源、以指數衰減近似摩擦阻尼；未模擬液柱分離後再合流的二次尖峰、實際閥門非線性關閉特性與管路支撐變形。結果僅供觀念教學，不能取代正式測試或管路暫態分析。</p>
+</section>
+
+<!-- 4 -->
+<section class="card" id="s4">
+  <h2>4. 關鍵公式</h2>
+  <h3>4.1 Joukowsky 公式（快速關閉：Tc ≤ 2L/a）</h3>
+  <div class="formula">ΔP = ρ · a · Δv</div>
+  <ul>
+    <li>ρ：水密度 ≈ 1000 kg/m³；a：壓力波速（m/s）；Δv：流速變化量（m/s）</li>
+    <li>例：鋼管 a ≈ 1300 m/s，v₀ = 2 m/s 瞬間停止 → ΔP ≈ 1000 × 1300 × 2 = 2.6 MPa ≈ <b>26 bar</b></li>
+    <li>經驗法則：<b>流速每驟降 1 m/s，壓力約升高 10～14 bar</b>（金屬管）</li>
+  </ul>
+  <h3>4.2 臨界關閉時間</h3>
+  <div class="formula">T<sub>crit</sub> = 2L / a</div>
+  <ul>
+    <li>壓力波從閥門到水源再返回所需時間。閥門在此時間內完全關閉 → 反射的「卸壓波」來不及回來，閥前承受完整 Joukowsky 壓力。</li>
+    <li>例：L = 15 m、a = 1250 m/s → 2L/a = 24 ms。電磁閥關閉時間常在數十 ms 以內，因此可能落在「快速關閉」區域。</li>
+  </ul>
+  <h3>4.3 慢速關閉近似（Tc &gt; 2L/a，Michaud 近似）</h3>
+  <div class="formula">ΔP ≈ 2 · ρ · L · v₀ / Tc</div>
+  <ul>
+    <li>關閉時間加倍，峰值壓力約減半；但此式假設流速線性下降，實際閥門的流量多集中在<b>最後一小段行程</b>才急遽下降，實際峰值可能較高。</li>
+  </ul>
+  <h3>4.4 壓力波速 a（考慮管壁彈性）</h3>
+  <div class="formula">a = √( K/ρ ) / √( 1 + (K·D)/(E·e) )</div>
+  <ul>
+    <li>K：水的體積模數 ≈ 2.2 GPa；D：管內徑；E：管材彈性模數；e：管壁厚</li>
+    <li>剛性管（鋼、銅）a 高 → ΔP 大；彈性管（PE、PVC）a 低 → ΔP 小，但 2L/a 較長</li>
+  </ul>
+  <div class="tablewrap"><table>
+    <tr><th>管材</th><th>典型壓力波速 a（約略值）</th><th>v₀=1 m/s 驟停之 ΔP 約略值</th></tr>
+    <tr><td>鋼管／鑄鐵管</td><td>1100～1400 m/s</td><td>11～14 bar</td></tr>
+    <tr><td>銅管</td><td>1100～1300 m/s</td><td>11～13 bar</td></tr>
+    <tr><td>PVC 管</td><td>300～500 m/s</td><td>3～5 bar</td></tr>
+    <tr><td>PE 管</td><td>200～400 m/s</td><td>2～4 bar</td></tr>
+  </table></div>
+  <p class="note">波速依管徑、壁厚、支撐方式而異，表列為工程估算常用範圍；實際設計請以管材資料計算。</p>
+</section>
+
+<!-- 5 -->
+<section class="card" id="s5">
+  <h2>5. 影響水錘強度的因素</h2>
+  <div class="tablewrap"><table>
+    <tr><th>因素</th><th>影響</th><th>工程意義</th></tr>
+    <tr><td>流速變化量 Δv</td><td>ΔP 與 Δv 成正比</td><td>降低設計流速是最根本的手段（住宅常建議 ≤ 1.5～2 m/s）</td></tr>
+    <tr><td>關閉時間 Tc</td><td>Tc ≤ 2L/a 時為最大值；Tc 愈長愈小</td><td>選用慢關型閥、控制關閉曲線</td></tr>
+    <tr><td>管長 L</td><td>L 愈長，2L/a 愈長，愈容易屬「快速關閉」</td><td>長管路更需注意</td></tr>
+    <tr><td>管材剛性（波速 a）</td><td>a 愈高，ΔP 愈大</td><td>金屬管比塑膠管嚴重</td></tr>
+    <tr><td>靜態壓力 P₀</td><td>不影響 ΔP，但決定總峰值 P₀+ΔP 與最低壓力 P₀−ΔP</td><td>低 P₀ 時較易出現負壓／汽化</td></tr>
+    <tr><td>空氣、氣囊、蓄壓器</td><td>大幅吸收壓力波</td><td>防水錘器的原理</td></tr>
+  </table></div>
+</section>
+
+<!-- 6 -->
+<section class="card" id="s6">
+  <h2>6. 水錘造成的危害</h2>
+  <div class="grid2">
+    <div class="phase"><h4><span class="tag t-hi">高壓</span>過壓破壞</h4><p>管路、接頭、閥體、膜片、壓力表、熱水器內膽承受超過額定的瞬態壓力，造成破裂或疲勞龜裂。</p></div>
+    <div class="phase"><h4><span class="tag t-hi">低壓</span>負壓／液柱分離</h4><p>壓力降到蒸氣壓形成汽泡，汽泡崩潰時液柱再撞擊，可能產生高於 Joukowsky 值的尖峰；也可能吸入污水造成回流污染。</p></div>
+    <div class="phase"><h4><span class="tag t-warn">機械</span>振動與噪音</h4><p>管路撞擊支架、牆面，造成支撐鬆脫、接頭漏水及噪音抱怨。</p></div>
+    <div class="phase"><h4><span class="tag t-warn">元件</span>閥件與感測器損傷</h4><p>閥座、膜片、密封件長期承受反覆脈衝而提早失效；流量計、壓力開關誤動作。</p></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="card" id="s7">
+  <h2>7. 防制對策</h2>
+  <div class="tablewrap"><table>
+    <tr><th>類別</th><th>對策</th><th>作用原理</th></tr>
+    <tr><td>源頭控制</td><td>延長閥門關閉時間、採用兩段式／慢關閉控制</td><td>讓 Tc &gt; 2L/a，使反射波提前抵銷</td></tr>
+    <tr><td>源頭控制</td><td>降低管內流速（加大管徑、減壓閥）</td><td>減小 Δv</td></tr>
+    <tr><td>吸收裝置</td><td>防水錘器（活塞式／氣囊式）、蓄壓罐、空氣室</td><td>以可壓縮氣體吸收壓力能</td></tr>
+    <tr><td>洩放裝置</td><td>洩壓閥、緩衝止回閥（慢關止回閥）</td><td>限制峰值、避免止回閥猛烈拍合</td></tr>
+    <tr><td>系統配置</td><td>防水錘器盡量靠近快關閥安裝；管路確實固定</td><td>縮短有效管長、減少機械振動</td></tr>
+    <tr><td>泵浦系統</td><td>軟啟動／變頻器、飛輪、真空破壞閥</td><td>避免泵停機造成的低壓與液柱分離</td></tr>
+  </table></div>
+</section>
+
+<!-- 8 -->
+<section class="card" id="s8">
+  <h2>8. 與電動水閥標準（IEC / UL 60730-2-8）的關聯</h2>
+  <p>電動水閥同時是<b>水錘的「肇因」</b>（快速關閉時）與<b>「受害者」</b>（承受系統其他來源的壓力暫態）。IEC 60730-2-8 Ed 3.1 的 18.101.3 對<b>宣告具防水錘特性、且直接連接供水主管</b>的水閥，要求開啟時不得造成過大壓降、關閉時不得造成過大瞬態壓力，並依 Annex BB 或 Annex EE 的方法試驗（Ed 4 2025 對應條號為 20.101.4）。</p>
+  <div class="tablewrap"><table>
+    <tr><th>條文（Ed 3.1）</th><th>測試情境</th><th>判定</th><th>對應水錘觀念</th></tr>
+    <tr><td>18.101.3.1</td><td>閥開啟時入口調至 0.1 MPa（1 bar）→ 關閉 → 20 s 後開啟</td><td>壓力任何時刻不得為負</td><td>低 P₀ 下開閥的壓降，檢查是否出現負壓</td></tr>
+    <tr><td>18.101.3.2</td><td>入口調至 0.6 MPa（6 bar）→ 關閉 → 20 s 後開啟</td><td>開啟時壓力不得為負</td><td>額定壓力下開閥的壓降</td></tr>
+    <tr><td>18.101.3.3</td><td>入口 0.6 MPa（6 bar），開啟至流量穩定後關閉</td><td>關閉時壓力任何時刻 ≤ 0.9 MPa（9 bar）</td><td>關閉造成的升壓 ΔP 需 ≤ 約 3 bar</td></tr>
+  </table></div>
+  <h3>以本頁公式做的觀念估算（非標準要求）</h3>
+  <ul>
+    <li>若以約 5 m 銅管、流速 2 m/s、a ≈ 1250 m/s 估算：瞬間關閉的 ΔP<sub>J</sub> ≈ 25 bar，遠超 18.101.3.3 允許的約 3 bar 升壓。</li>
+    <li>以 Michaud 近似反推：要使 ΔP ≤ 3 bar，所需關閉時間約 Tc ≥ 2×1000×5×2 / 3×10⁵ ≈ <b>67 ms</b>（線性關閉假設；實際閥門因流量非線性，所需時間通常更長）。</li>
+    <li>因此標準也提到，一般 DN 15 以下經軟管接入設備的水閥通常不會造成損壞性水錘；而 DN 50 馬達驅動球閥通常以數秒關閉，屬慢速關閉，但仍需依產品是否宣告防水錘特性決定是否適用。</li>
+  </ul>
+  <div class="warnbox">實務提醒：18.101.3.3 的判定是「任何時刻」的壓力值，瞬態只有數 ms 等級，壓力感測器的自然頻率、取樣率與安裝位置須依 Annex BB / EE 規定，否則會低估峰值。正式測試條件、回路尺寸與判定請以標準全文為準。</div>
+</section>
+
+<footer>
+  本頁為教學用途之概念說明與簡化模擬；數值結果不代表任何產品或系統的實際壓力，亦不可作為設計、驗證或合規判定依據。標準條文內容引用自 IEC 60730-2-8:2018+AMD1:2021 之要點整理，正式要求請以最新有效版本之標準全文為準。
+</footer>
+</div>
+
+<script>
+(function(){
+  const root=document.getElementById('wh-root');
+  const $=id=>root.querySelector('#'+id);
+  const rho=1000;
+  const presets={
+    house:{v:2,L:15,a:1250,tc:5,p0:4},
+    ee:{v:2,L:5,a:1250,tc:5,p0:6},
+    ball:{v:1.5,L:30,a:1300,tc:5000,p0:4},
+    pvc:{v:1.5,L:50,a:400,tc:10,p0:3}
+  };
+  // Tc slider: 0..100 mapped logarithmically to 0 or 1 ms .. 10000 ms
+  function sliderToTc(s){ return s<=0?0:Math.round(Math.pow(10,(s/100)*4)*10)/10; }
+  function tcToSlider(tc){ return tc<=0?0:Math.max(1,Math.min(100,Math.round(Math.log10(tc)/4*100))); }
+  const st={v:2,L:15,a:1250,tc:5,p0:4,t:0,playing:false,curve:[],tEnd:0,pmax:0,pmin:0};
+
+  function clamp(x,a,b){return Math.min(b,Math.max(a,isFinite(x)?x:a));}
+  function readInputs(){
+    st.v=clamp(parseFloat($('wh-v').value),0.2,4);
+    st.L=clamp(parseFloat($('wh-L').value),2,200);
+    st.a=clamp(parseFloat($('wh-a').value),200,1450);
+    st.tc=sliderToTc(clamp(parseFloat($('wh-tc').value),0,100));
+    st.p0=clamp(parseFloat($('wh-p0').value),0.5,16);
+  }
+  function setInputs(p){
+    $('wh-v').value=p.v;$('wh-L').value=p.L;$('wh-a').value=p.a;$('wh-tc').value=tcToSlider(p.tc);$('wh-p0').value=p.p0;
+  }
+  const T=()=>4*st.L/st.a;               // period (s)
+  const decay=()=>3*T();                  // damping time constant
+  // unit pressure response at distance d from valve, instantaneous closure of unit velocity
+  function S(d,t){
+    if(t<0)return 0;
+    const L=st.L,a=st.a,Tp=4*L/a;
+    const tt=t-Math.floor(t/Tp)*Tp;
+    let s=0;
+    if(tt>=d/a && tt<(2*L-d)/a) s=1;
+    else if(tt>=(2*L+d)/a && tt<(4*L-d)/a) s=-1;
+    return s*Math.exp(-t/decay());
+  }
+  // unit velocity change response
+  function V(d,t){
+    const L=st.L,a=st.a,Tp=4*L/a;
+    if(t<d/a)return 0;
+    const tt=t-Math.floor(t/Tp)*Tp;
+    let R;
+    if(tt<d/a)R=0; else if(tt<(2*L-d)/a)R=-1; else if(tt<(2*L+d)/a)R=-2; else if(tt<(4*L-d)/a)R=-1; else R=0;
+    return -1+Math.exp(-t/decay())*(R+1);
+  }
+  // exact integral of damped periodic piecewise signal (pieces within one period, sign ±1)
+  function integ(t,pieces){
+    if(t<=0)return 0;
+    const Tp=T(),tau=decay(),K=Math.floor(t/Tp),tt=t-K*Tp,q=Math.exp(-Tp/tau);
+    let full=0,part=0;
+    for(const [p,r,s] of pieces){
+      full+=s*tau*(Math.exp(-p/tau)-Math.exp(-r/tau));
+      if(tt>p)part+=s*tau*(Math.exp(-p/tau)-Math.exp(-Math.min(r,tt)/tau));
+    }
+    const qK=Math.pow(q,K);
+    return full*(1-qK)/(1-q)+qK*part;
+  }
+  function keys(d){const L=st.L,a=st.a;return {A:d/a,B:(2*L-d)/a,C:(2*L+d)/a,D:(4*L-d)/a,T:4*L/a};}
+  function IS(d,t){const k=keys(d);return integ(t,[[k.A,k.B,1],[k.C,k.D,-1]]);}
+  function IV(d,t){ // integral of V from 0..t
+    const k=keys(d); if(t<=k.A)return 0;
+    const pc=[[0,k.A,1],[k.B,k.C,-1],[k.D,k.T,1]];
+    return -(t-k.A)+integ(t,pc)-integ(Math.min(t,k.A),pc);
+  }
+  // linear closure: dv/dt = -v0/Tc over [0,Tc] → superposition = moving average of unit response
+  function convP(d,t){const Tc=st.tc/1000;if(Tc<1e-5)return S(d,t);return (IS(d,t)-IS(d,Math.max(0,t-Tc)))/Tc;}
+  function convV(d,t){const Tc=st.tc/1000;if(Tc<1e-5)return V(d,t);return (IV(d,t)-IV(d,Math.max(0,t-Tc)))/Tc;}
+  const dP=(d,t)=>rho*st.a*st.v*convP(d,t)/1e5; // bar
+  const vel=(d,t)=>st.v*(1+convV(d,t));         // m/s
+
+  function compute(){
+    readInputs();
+    st.tEnd=st.tc/1000+6*T();
+    const n=700;st.curve=[];st.pmax=-1e9;st.pmin=1e9;
+    for(let i=0;i<=n;i++){const t=st.tEnd*i/n;const p=st.p0+dP(0,t);st.curve.push([t,p]);if(p>st.pmax)st.pmax=p;if(p<st.pmin)st.pmin=p;}
+    // labels
+    $('wh-v-o').textContent=st.v.toFixed(1)+' m/s';
+    $('wh-L-o').textContent=st.L.toFixed(0)+' m';
+    $('wh-a-o').textContent=st.a.toFixed(0)+' m/s';
+    $('wh-tc-o').textContent=st.tc<=0?'0（瞬間）':(st.tc>=1000?(st.tc/1000).toFixed(2)+' s':st.tc.toFixed(1)+' ms');
+    $('wh-p0-o').textContent=st.p0.toFixed(1)+' bar';
+    const dpj=rho*st.a*st.v/1e5, tcrit=2*st.L/st.a*1000;
+    $('k-dpj').textContent=dpj.toFixed(1)+' bar';
+    $('k-tcrit').textContent=tcrit.toFixed(1)+' ms';
+    $('k-pmax').textContent=st.pmax.toFixed(1)+' bar';
+    $('k-pmin').textContent=st.pmin.toFixed(1)+' bar';
+    const fast=st.tc<=tcrit;
+    let msg=fast?'<span class="tag t-hi">快速關閉</span>Tc ≤ 2L/a：反射卸壓波來不及返回，閥前承受完整 Joukowsky 升壓。'
+                :'<span class="tag t-ok">慢速關閉</span>Tc > 2L/a：反射波在關閉過程中抵銷部分升壓；Michaud 近似 ΔP ≈ '+(2*rho*st.L*st.v/(st.tc/1000)/1e5).toFixed(2)+' bar。';
+    if(st.pmin < -1.0) msg+='<br><span class="tag t-warn">負壓警示</span>線性理論最低壓力低於約 −1 bar（表壓），實際會發生汽化／液柱分離，之後液柱再合流可能產生更高的二次尖峰（本模擬未涵蓋）。';
+    $('wh-status').innerHTML=msg;
+    if(st.t>st.tEnd)st.t=0;
+    draw();
+  }
+
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function colorFor(r){ // r in -1..1
+    r=clamp(r,-1,1);
+    const mid=[154,165,177], hi=[214,58,47], lo=[30,111,217];
+    const tgt=r>=0?hi:lo, k=Math.abs(r);
+    const c=mid.map((m,i)=>Math.round(m+(tgt[i]-m)*k));
+    return 'rgb('+c.join(',')+')';
+  }
+  function fit(cv){
+    const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=parseInt(cv.getAttribute('height'));
+    if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+    const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return [ctx,w,h];
+  }
+  function drawPipe(){
+    const [g,w,h]=fit($('wh-pipe'));
+    g.clearRect(0,0,w,h);
+    const ink=css('--ink'), x0=Math.min(90,w*0.16), x1=w-46, cy=h/2+8, r0=18;
+    const dpj=rho*st.a*st.v/1e5;
+    // reservoir
+    g.strokeStyle=css('--pipe');g.lineWidth=2;g.strokeRect(6,20,x0-10,h-40);
+    g.fillStyle=css('--water');g.fillRect(8,40,x0-14,h-62);
+    g.fillStyle=ink;g.font='12px sans-serif';g.textAlign='center';g.fillText('水源',x0/2,16);
+    // pipe segments
+    const n=120, seg=(x1-x0)/n;
+    for(let i=0;i<n;i++){
+      const x=x0+i*seg, xm=x+seg/2, d=st.L*(x1-xm)/(x1-x0);
+      const p=dP(d,st.t), r=p/Math.max(dpj,1e-6);
+      const bulge=r0*(1+0.35*clamp(r,-1,1));
+      g.fillStyle=colorFor(r);
+      g.fillRect(x,cy-bulge,seg+0.6,bulge*2);
+    }
+    g.strokeStyle=css('--pipe');g.lineWidth=1.5;g.strokeRect(x0,cy-r0*1.4,x1-x0,r0*2.8);
+    // flow arrows
+    for(let k=1;k<=7;k++){
+      const xm=x0+(x1-x0)*k/8, d=st.L*(x1-xm)/(x1-x0), v=vel(d,st.t), len=clamp(v/st.v,-1.2,1.2)*26;
+      if(Math.abs(len)<2)continue;
+      g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=2.5;
+      g.beginPath();g.moveTo(xm-len/2,cy);g.lineTo(xm+len/2,cy);g.stroke();
+      const s=Math.sign(len);g.beginPath();g.moveTo(xm+len/2,cy);g.lineTo(xm+len/2-s*7,cy-5);g.lineTo(xm+len/2-s*7,cy+5);g.closePath();g.fill();
+    }
+    // valve
+    const Tc=st.tc/1000, open=Tc<1e-5?(st.t>0?0:1):clamp(1-st.t/Tc,0,1);
+    g.fillStyle='#444';g.fillRect(x1,cy-r0*2,14,r0*4);
+    g.fillStyle=css('--water');g.fillRect(x1+2,cy-r0*open,10,2*r0*open);
+    g.fillStyle=ink;g.fillText('閥門',x1+7,cy-r0*2-6);
+    g.textAlign='left';g.fillText('↑ 距閥門 0 m',x1-70,h-6);g.fillText(st.L.toFixed(0)+' m',x0,h-6);
+    $('wh-t').textContent=(st.t*1000).toFixed(1);
+    $('wh-open').textContent=Math.round(open*100);
+  }
+  function drawChart(){
+    const [g,w,h]=fit($('wh-chart'));
+    g.clearRect(0,0,w,h);
+    const ink=css('--ink'), mut=css('--muted'), line=css('--line');
+    const L=52,R=12,Tt=14,B=34, pw=w-L-R, ph=h-Tt-B;
+    let ymax=Math.max(st.pmax,st.p0+1), ymin=Math.min(st.pmin,-1.2,0);
+    const pad=(ymax-ymin)*0.08; ymax+=pad; ymin-=pad;
+    const X=t=>L+pw*t/st.tEnd, Y=p=>Tt+ph*(1-(p-ymin)/(ymax-ymin));
+    g.font='11px sans-serif';g.strokeStyle=line;g.fillStyle=mut;g.lineWidth=1;
+    // grid y
+    const step=niceStep((ymax-ymin)/6);
+    g.textAlign='right';
+    for(let y=Math.ceil(ymin/step)*step;y<=ymax;y+=step){g.beginPath();g.moveTo(L,Y(y));g.lineTo(w-R,Y(y));g.stroke();g.fillText(y.toFixed(step<1?1:0),L-4,Y(y)+4);}
+    const tstep=niceStep(st.tEnd*1000/6);g.textAlign='center';
+    for(let t=0;t<=st.tEnd*1000+1e-9;t+=tstep){g.beginPath();g.moveTo(X(t/1000),Tt);g.lineTo(X(t/1000),Tt+ph);g.stroke();g.fillText(t.toFixed(tstep<1?1:0),X(t/1000),h-B+14);}
+    g.fillText('時間 (ms)',L+pw/2,h-4);
+    g.save();g.translate(12,Tt+ph/2);g.rotate(-Math.PI/2);g.fillText('閥前表壓 (bar)',0,0);g.restore();
+    // vapor region
+    if(ymin<-1){g.fillStyle='rgba(30,111,217,.12)';g.fillRect(L,Y(-1),pw,Y(ymin)-Y(-1));g.fillStyle=mut;g.textAlign='left';g.fillText('≈ 蒸氣壓以下（實際會汽化）',L+4,Y(-1)+13);}
+    // P0 line
+    g.setLineDash([5,4]);g.strokeStyle=mut;g.beginPath();g.moveTo(L,Y(st.p0));g.lineTo(w-R,Y(st.p0));g.stroke();
+    // Tc marker
+    if(st.tc>0 && st.tc/1000<st.tEnd){g.strokeStyle=css('--warn');g.beginPath();g.moveTo(X(st.tc/1000),Tt);g.lineTo(X(st.tc/1000),Tt+ph);g.stroke();g.fillStyle=css('--warn');g.textAlign='left';g.fillText('Tc 全關',X(st.tc/1000)+3,Tt+11);}
+    g.setLineDash([]);
+    // curve
+    g.strokeStyle=css('--hi');g.lineWidth=2;g.beginPath();
+    st.curve.forEach(([t,p],i)=>{i?g.lineTo(X(t),Y(p)):g.moveTo(X(t),Y(p));});g.stroke();
+    // cursor
+    g.strokeStyle=css('--accent');g.lineWidth=1.5;g.beginPath();g.moveTo(X(st.t),Tt);g.lineTo(X(st.t),Tt+ph);g.stroke();
+    g.fillStyle=mut;g.textAlign='right';g.fillText('虛線 = P₀ '+st.p0.toFixed(1)+' bar',w-R-2,Y(st.p0)-4);
+  }
+  function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(Math.max(x,1e-6))));const m=x/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+  function draw(){drawPipe();drawChart();}
+
+  let last=0;
+  function loop(ts){
+    if(!st.playing)return;
+    const dt=last?Math.min(0.05,(ts-last)/1000):0;last=ts;
+    st.t+=dt*st.tEnd/12;           // full run ≈ 12 s
+    if(st.t>=st.tEnd){st.t=st.tEnd;st.playing=false;$('wh-play').textContent='▶ 播放';}
+    draw();
+    if(st.playing)requestAnimationFrame(loop);
+  }
+  $('wh-play').addEventListener('click',()=>{
+    if(st.playing){st.playing=false;$('wh-play').textContent='▶ 播放';return;}
+    if(st.t>=st.tEnd)st.t=0;
+    st.playing=true;last=0;$('wh-play').textContent='⏸ 暫停';requestAnimationFrame(loop);
+  });
+  $('wh-reset').addEventListener('click',()=>{st.playing=false;st.t=0;$('wh-play').textContent='▶ 播放';draw();});
+  $('wh-step').addEventListener('click',()=>{st.playing=false;$('wh-play').textContent='▶ 播放';st.t=Math.min(st.tEnd,st.t+st.L/st.a/4);draw();});
+  ['wh-v','wh-L','wh-a','wh-tc','wh-p0'].forEach(id=>$(id).addEventListener('input',()=>{$('wh-preset').value='custom';compute();}));
+  $('wh-preset').addEventListener('change',e=>{const p=presets[e.target.value];if(p){setInputs(p);st.t=0;compute();}});
+  window.addEventListener('resize',draw);
+  setInputs(presets.house);compute();
+})();
+</script>
+</body>
+</html>
