@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>18.101.1 外部洩漏試驗（1.5 × 最大工作壓力）測試設備設計</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--tx:#1d2733;--mu:#5b6b7c;--ac:#0b62c4;--ok:#16824a;--wa:#c46a00;--er:#c42b2b;--bd:#d9e1ea}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--tx:#e6edf5;--mu:#9fb0c2;--ac:#5aa4ff;--ok:#4cc483;--wa:#f0a845;--er:#ff6b6b;--bd:#2b3846}}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+header{background:linear-gradient(135deg,#0b3a6e,#0b62c4);color:#fff;padding:24px 18px}
+header h1{margin:0;font-size:1.4rem}header p{margin:6px 0 0;opacity:.9;font-size:.92rem}
+nav{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:6px 10px;z-index:5}
+nav a{white-space:nowrap;color:var(--ac);text-decoration:none;padding:5px 10px;border-radius:6px;font-size:.88rem}nav a:hover{background:rgba(11,98,196,.1)}
+main{max-width:1100px;margin:auto;padding:14px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px;margin:14px 0}
+h2{margin:0 0 10px;font-size:1.15rem;color:var(--ac)}h3{font-size:1rem;margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}th{background:rgba(11,98,196,.1)}
+.tw{overflow-x:auto}.note{border-left:4px solid var(--wa);background:rgba(196,106,0,.08);padding:8px 12px;border-radius:4px;font-size:.9rem;margin:10px 0}
+.req{border-left:4px solid var(--ac);background:rgba(11,98,196,.07);padding:8px 12px;border-radius:4px;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.kpi{border:1px solid var(--bd);border-radius:8px;padding:10px}.kpi b{display:block;font-size:1.3rem;color:var(--ac)}
+svg{width:100%;height:auto;display:block}
+.svgbox{overflow-x:auto;background:var(--bg);border-radius:8px;padding:6px}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.calc label{font-size:.85rem;display:flex;flex-direction:column}
+input,select{padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);min-width:130px}
+button{padding:7px 14px;border:0;border-radius:6px;background:var(--ac);color:#fff;cursor:pointer}button:focus,input:focus{outline:2px solid var(--wa)}
+.res{font-weight:600}.pass{color:var(--ok)}.fail{color:var(--er)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}.step{flex:1 1 150px;border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:.85rem;position:relative}
+.step span{display:inline-block;background:var(--ac);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;font-size:.8rem;margin-right:4px}
+footer{font-size:.8rem;color:var(--mu);text-align:center;padding:16px}
+.pipe{fill:none;stroke:#3a7bd5;stroke-width:5}.pipe-hp{fill:none;stroke:#1f4fa0;stroke-width:6}
+.lbl{font-size:12px;fill:currentColor}.sm{font-size:10.5px;fill:currentColor}
+.flowdash{stroke-dasharray:10 8;animation:fl 1.2s linear infinite}@keyframes fl{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion:reduce){.flowdash{animation:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>UL / IEC 60730-2-8　18.101.1 外部洩漏試驗測試設備設計（圖解）</h1>
+<p>Test at 1,5 times maximum rated working pressure (test for external leakage)｜靜水壓 1 h・入口加壓・出口封閉・閥門開啟・洩漏 ≤ 5 cm³/h</p>
+</header>
+<nav>
+<a href="#s1">1. 條文解讀</a><a href="#s2">2. 設計需求</a><a href="#s3">3. 系統圖 (P&amp;ID)</a><a href="#s4">4. 設備規格</a><a href="#s5">5. 洩漏量測</a><a href="#s6">6. 加壓曲線</a><a href="#s7">7. 試驗流程</a><a href="#s8">8. 計算工具</a><a href="#s9">9. 安全與注意</a>
+</nav>
+<main>
+
+<section id="s1"><h2>1. 條文要求拆解</h2>
+<div class="tw"><table>
+<tr><th>條文要素</th><th>工程意義</th><th>對設備的影響</th></tr>
+<tr><td>After the endurance test of 17.7</td><td>使用完成耐久試驗的同一樣品（非新品）</td><td>需有樣品追溯標籤；試驗前不可拆修</td></tr>
+<tr><td>Valve in open position</td><td>閥門需通電/驅動至「開」位置並保持</td><td>需提供額定電源/控制訊號，並可確認閥位（開度指示或限位開關訊號）</td></tr>
+<tr><td>Outlet sealed</td><td>出口端封閉 → 整個閥體（含出口腔）都承壓</td><td>出口盲板/盲塞，耐壓 ≥ 試驗壓力</td></tr>
+<tr><td>Inlet side, static water pressure</td><td>入口以「水」施加靜壓（非氣壓）</td><td>水壓源 + 穩壓；系統排氣</td></tr>
+<tr><td>1,5 × declared maximum working pressure</td><td>依製造商宣告值，非規格範圍上限</td><td>壓力設定與量測精度需涵蓋（見第 8 節計算）</td></tr>
+<tr><td>Duration 1 h</td><td>壓力穩定後計時 60 min</td><td>計時器/資料記錄器</td></tr>
+<tr><td>Diaphragm both sides → slowly, without shock</td><td>先導式隔膜閥需緩升壓，避免隔膜兩側瞬間壓差</td><td>可控升壓速率（針閥/伺服泵），禁止快開閥直接衝壓</td></tr>
+<tr><td>Leakage ≤ 5 cm³/h</td><td>外部洩漏（閥體、接合面、軸封、螺塞）</td><td>收集+稱重，解析度需遠小於 5 g</td></tr>
+<tr><td>Still operating as intended</td><td>試驗後功能確認</td><td>試驗後執行開/關動作確認（建議記錄）</td></tr>
+</table></div>
+<div class="note">「外部洩漏」指水流出閥門外部；因出口已封閉且閥門開啟，本試驗<b>不</b>評估閥座內洩漏（internal leakage）。</div>
+</section>
+
+<section id="s2"><h2>2. 設計需求（Design Input）</h2>
+<div class="grid">
+<div class="kpi">試驗壓力範圍<b>0 – 4.0 MPa</b>可涵蓋宣告值至 2.67 MPa（≈26.7 bar）</div>
+<div class="kpi">壓力控制精度<b>±2 % 設定值</b>建議實驗室內部準則</div>
+<div class="kpi">保壓時間<b>60 min</b>記錄間隔 ≤ 10 s</div>
+<div class="kpi">洩漏判定<b>≤ 5 cm³/h</b>≈ 5 g/h（水）</div>
+<div class="kpi">口徑<b>DN 8 – DN 50</b>對應 2-8 範圍</div>
+<div class="kpi">介質<b>潔淨自來水 / RO 水</b>室溫 15–25 °C（建議）</div>
+</div>
+<div class="note">範例：宣告 Pmax = 1.6 MPa → 試驗 2.4 MPa（24 bar）；若樣品宣告 20 bar → 試驗 30 bar（3.0 MPa）。最大額定設計 4.0 MPa 可同時涵蓋兩者並保留裕度。精度、溫度、速率為建議值，標準未明訂者應寫入實驗室程序書。</div>
+</section>
+
+<section id="s3"><h2>3. 系統架構圖（P&amp;ID 示意）</h2>
+<div class="svgbox">
+<svg viewBox="0 0 1000 470" role="img" aria-label="外部洩漏試驗系統圖" style="color:var(--tx)">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#3a7bd5"/></marker></defs>
+<!-- tank -->
+<rect x="20" y="190" width="90" height="110" rx="8" fill="#cfe3ff" stroke="#3a7bd5" stroke-width="2"/>
+<rect x="22" y="230" width="86" height="68" fill="#7fb2f0"/>
+<text x="65" y="180" text-anchor="middle" class="lbl">① 水箱</text><text x="65" y="320" text-anchor="middle" class="sm">過濾 50 µm</text>
+<!-- pump -->
+<circle cx="180" cy="245" r="28" fill="#fff" stroke="#333" stroke-width="2"/><path d="M165,232 L198,245 L165,258z" fill="#555"/>
+<text x="180" y="295" text-anchor="middle" class="lbl">② 增壓泵</text><text x="180" y="310" text-anchor="middle" class="sm">氣驅/伺服</text>
+<path class="pipe" d="M110,245 H152"/>
+<!-- relief -->
+<path class="pipe-hp" d="M208,245 H260"/>
+<path d="M260,245 V170" class="pipe"/><rect x="248" y="140" width="24" height="30" fill="#ffd9a0" stroke="#c46a00" stroke-width="2"/>
+<text x="260" y="130" text-anchor="middle" class="lbl">③ 安全閥</text><text x="260" y="117" text-anchor="middle" class="sm">設定 1.1×Ptest</text>
+<path d="M272,155 H310 V100 H65 V190" class="pipe" stroke-dasharray="4 4" marker-end="url(#ar)"/><text x="190" y="95" text-anchor="middle" class="sm">洩放回流</text>
+<!-- accumulator -->
+<path class="pipe-hp" d="M260,245 H330"/>
+<path class="pipe" d="M310,245 V320"/><rect x="292" y="320" width="36" height="60" rx="18" fill="#e8e8e8" stroke="#333" stroke-width="2"/>
+<text x="310" y="400" text-anchor="middle" class="lbl">④ 蓄壓器</text><text x="310" y="414" text-anchor="middle" class="sm">穩壓/緩衝</text>
+<!-- needle valve -->
+<polygon points="330,232 356,245 330,258" fill="#fff" stroke="#333" stroke-width="2"/><polygon points="382,232 356,245 382,258" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="356" y1="245" x2="356" y2="215" stroke="#333" stroke-width="2"/><path d="M346,215 L366,205" stroke="#333" stroke-width="2"/>
+<text x="356" y="195" text-anchor="middle" class="lbl">⑤ 針閥</text><text x="356" y="282" text-anchor="middle" class="sm">升壓速率控制</text>
+<!-- isolating ball valve -->
+<path class="pipe-hp" d="M382,245 H430"/>
+<rect x="430" y="233" width="30" height="24" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="445" cy="245" r="8" fill="#555"/>
+<text x="445" y="282" text-anchor="middle" class="sm">⑥ 隔離閥</text>
+<!-- gauges -->
+<path class="pipe-hp" d="M460,245 H560"/>
+<line x1="490" y1="245" x2="490" y2="200" stroke="#333" stroke-width="2"/><circle cx="490" cy="185" r="16" fill="#fff" stroke="#333" stroke-width="2"/><line x1="490" y1="185" x2="499" y2="176" stroke="#c42b2b" stroke-width="2"/>
+<text x="490" y="160" text-anchor="middle" class="lbl">⑦ PT 傳送器</text><text x="490" y="147" text-anchor="middle" class="sm">0.1 % FS</text>
+<line x1="530" y1="245" x2="530" y2="200" stroke="#333" stroke-width="2"/><circle cx="530" cy="185" r="12" fill="#fff" stroke="#333" stroke-width="2"/><text x="535" y="140" class="sm">⑧ 指針錶</text>
+<line x1="545" y1="245" x2="545" y2="285" stroke="#333" stroke-width="2"/><rect x="537" y="285" width="16" height="14" fill="#fff" stroke="#333" stroke-width="2"/><text x="545" y="315" text-anchor="middle" class="sm">⑨ 排氣/洩壓</text>
+<!-- EUT -->
+<path class="pipe-hp flowdash" d="M560,245 H620"/>
+<rect x="620" y="200" width="160" height="90" rx="10" fill="#d7dde4" stroke="#333" stroke-width="2"/>
+<rect x="665" y="150" width="70" height="50" rx="6" fill="#9aa6b2" stroke="#333" stroke-width="2"/><text x="700" y="180" text-anchor="middle" class="sm">致動器</text>
+<circle cx="700" cy="245" r="22" fill="#fff" stroke="#333" stroke-width="2"/><rect x="694" y="225" width="12" height="40" fill="#7fb2f0"/>
+<text x="700" y="320" text-anchor="middle" class="lbl">⑩ EUT（開啟狀態）</text>
+<rect x="780" y="225" width="14" height="40" fill="#555"/><text x="805" y="230" class="sm">⑪ 出口盲板</text>
+<text x="590" y="232" text-anchor="middle" class="sm">入口</text>
+<!-- power -->
+<rect x="660" y="60" width="80" height="40" rx="5" fill="#fff3c4" stroke="#c46a00" stroke-width="2"/><text x="700" y="85" text-anchor="middle" class="sm">⑫ 額定電源</text>
+<line x1="700" y1="100" x2="700" y2="150" stroke="#c46a00" stroke-width="2" stroke-dasharray="4 3"/>
+<!-- collection -->
+<path d="M610,300 H800 L780,345 H630 Z" fill="rgba(58,123,213,.15)" stroke="#3a7bd5" stroke-width="2"/>
+<text x="705" y="335" text-anchor="middle" class="sm">⑬ 集水盤（不鏽鋼，斜面導流）</text>
+<line x1="705" y1="345" x2="705" y2="380" stroke="#3a7bd5" stroke-width="3"/>
+<rect x="680" y="380" width="50" height="40" fill="#cfe3ff" stroke="#333" stroke-width="2"/>
+<rect x="660" y="420" width="90" height="14" fill="#555"/><text x="705" y="455" text-anchor="middle" class="lbl">⑭ 精密天平 0.01 g</text>
+<!-- DAQ -->
+<rect x="850" y="150" width="130" height="90" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="915" y="180" text-anchor="middle" class="lbl">⑮ DAQ / PC</text><text x="915" y="198" text-anchor="middle" class="sm">壓力・溫度・重量</text><text x="915" y="214" text-anchor="middle" class="sm">時間 → 報告</text>
+<path d="M506,185 C600,120 800,120 850,180" fill="none" stroke="#16824a" stroke-dasharray="5 4" stroke-width="1.5"/>
+<path d="M750,427 C820,427 880,330 915,240" fill="none" stroke="#16824a" stroke-dasharray="5 4" stroke-width="1.5"/>
+<!-- enclosure -->
+<rect x="600" y="40" width="230" height="420" rx="10" fill="none" stroke="#c42b2b" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="715" y="32" text-anchor="middle" class="sm" fill="#c42b2b">⑯ 防護罩（透明 PC 板 + 門鎖互鎖）</text>
+</svg></div>
+<p style="font-size:.85rem;color:var(--mu)">深藍粗線：高壓段；虛線箭頭：洩放回流；綠虛線：訊號線。動畫僅示意加壓方向。</p>
+</section>
+
+<section id="s4"><h2>4. 主要設備規格建議</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>設備</th><th>建議規格</th><th>設計理由</th></tr>
+<tr><td>①</td><td>水箱 + 過濾器</td><td>不鏽鋼 20–50 L，50 µm 過濾，附溫度計</td><td>避免雜質傷閥座/隔膜；記錄水溫</td></tr>
+<tr><td>②</td><td>增壓泵</td><td>氣驅液壓泵（如 1:60 增壓比）或伺服柱塞泵；最高 ≥ 5 MPa</td><td>氣驅泵在設定壓力自然停泵，適合保壓 1 h；伺服泵可程式化升壓</td></tr>
+<tr><td>③</td><td>安全閥</td><td>可調設定 1.1 × Ptest，最大 4.4 MPa</td><td>防止超壓損壞樣品或人員傷害</td></tr>
+<tr><td>④</td><td>蓄壓器</td><td>0.16–0.5 L 隔膜式，額定 ≥ 6 MPa</td><td>吸收泵脈動，維持「靜壓」</td></tr>
+<tr><td>⑤</td><td>針閥</td><td>不鏽鋼精密針閥，額定 ≥ 6 MPa</td><td>實現「slowly and without shock」</td></tr>
+<tr><td>⑥⑨</td><td>隔離閥 / 排氣閥</td><td>高壓球閥、針型排氣閥</td><td>排除空氣（空氣會造成壓縮能與壓力漂移）</td></tr>
+<tr><td>⑦</td><td>壓力傳送器</td><td>0–6 MPa，精度 0.1 % FS（±6 kPa），4–20 mA；具校正證書</td><td>2.4 MPa 時誤差約 0.25 %，遠優於 ±2 % 控制目標</td></tr>
+<tr><td>⑧</td><td>指針壓力錶</td><td>0–6 MPa，1.0 級，充油</td><td>目視雙重確認</td></tr>
+<tr><td>⑩</td><td>EUT 夾具</td><td>DN 8–50 轉接頭組（G/NPT/法蘭），額定 ≥ 6 MPa</td><td>接頭本身不可洩漏，否則干擾判定</td></tr>
+<tr><td>⑪</td><td>出口盲板</td><td>與出口螺紋/法蘭相配，不鏽鋼，額定 ≥ 6 MPa</td><td>出口封閉，閥體全腔承壓</td></tr>
+<tr><td>⑫</td><td>電源</td><td>可調 AC/DC 電源，覆蓋額定電壓</td><td>保持閥門開啟（常閉閥需持續通電 1 h，注意溫升）</td></tr>
+<tr><td>⑬</td><td>集水盤</td><td>不鏽鋼，傾斜 ≥ 5°，疏水表面</td><td>只收集 EUT 本體洩漏，不收集夾具接頭</td></tr>
+<tr><td>⑭</td><td>精密天平</td><td>量程 ≥ 200 g，解析度 0.01 g，RS-232/USB</td><td>5 g/h 判定值為解析度的 500 倍</td></tr>
+<tr><td>⑮</td><td>DAQ / 軟體</td><td>≥ 1 Hz 取樣，記錄壓力、水溫、重量、時間</td><td>自動判定與報告追溯</td></tr>
+<tr><td>⑯</td><td>防護罩</td><td>PC 板 ≥ 6 mm，門開關互鎖洩壓</td><td>防止接頭噴射/零件飛出</td></tr>
+</table></div>
+</section>
+
+<section id="s5"><h2>5. 洩漏量測方法比較</h2>
+<div class="tw"><table>
+<tr><th>方法</th><th>原理</th><th>可行性</th><th>評語</th></tr>
+<tr><td><b>集水稱重（建議）</b></td><td>洩漏水滴入容器，天平量 g → cm³（水 ≈1 g/cm³）</td><td class="pass">高</td><td>直接、可追溯；需防蒸發（容器加蓋漏斗）</td></tr>
+<tr><td>量筒目視</td><td>10 mL 量筒，最小刻度 0.1 mL</td><td class="pass">中</td><td>低成本備援；人工判讀</td></tr>
+<tr><td>吸水紙/目視</td><td>濾紙擦拭稱重</td><td>中</td><td>適合微滲漏、殘留於表面的水</td></tr>
+<tr><td>壓降法</td><td>由保壓期壓力下降推算</td><td class="fail">低</td><td>水幾乎不可壓縮，溫度與彈性變形影響大；僅作輔助</td></tr>
+</table></div>
+<div class="note">建議試驗前以乾布擦乾 EUT 外表；試驗後再擦拭殘留於外表的水並計入（或以濾紙稱重），避免水珠停留閥體未滴落而低估。</div>
+</section>
+
+<section id="s6"><h2>6. 加壓曲線示意</h2>
+<div class="svgbox">
+<svg viewBox="0 0 900 300" role="img" aria-label="加壓時間曲線" style="color:var(--tx)">
+<line x1="60" y1="250" x2="870" y2="250" stroke="currentColor"/><line x1="60" y1="250" x2="60" y2="30" stroke="currentColor"/>
+<text x="460" y="285" text-anchor="middle" class="lbl">時間</text><text x="20" y="140" class="lbl" transform="rotate(-90 20 140)">壓力</text>
+<line x1="60" y1="70" x2="870" y2="70" stroke="#c42b2b" stroke-dasharray="5 4"/><text x="865" y="62" text-anchor="end" class="sm" fill="#c42b2b">1.5 × Pmax</text>
+<line x1="60" y1="180" x2="870" y2="180" stroke="#888" stroke-dasharray="3 4"/><text x="865" y="173" text-anchor="end" class="sm">Pmax</text>
+<path d="M60,250 H110 L230,70 H760 L800,250 H870" fill="none" stroke="#0b62c4" stroke-width="3"/>
+<path d="M110,250 L145,180 L175,180 L230,70" fill="none" stroke="#16824a" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="85" y="240" class="sm">充水排氣</text><text x="150" y="120" class="sm">緩升壓</text><text x="120" y="200" class="sm" fill="#16824a">隔膜閥可分段</text>
+<text x="495" y="60" text-anchor="middle" class="lbl">保壓 60 min（穩定後開始計時）</text>
+<line x1="230" y1="40" x2="760" y2="40" stroke="currentColor" marker-end="url(#ar)"/>
+<text x="780" y="140" class="sm">緩洩壓</text>
+</svg></div>
+<p style="font-size:.88rem">標準僅要求「slowly and without shock」，未規定數值；建議實驗室程序書定義如 <b>≤ 0.1 MPa/s</b>（隔膜閥 ≤ 0.05 MPa/s 或分段保持），並記錄實際曲線。</p>
+</section>
+
+<section id="s7"><h2>7. 試驗流程</h2>
+<div class="flow">
+<div class="step"><span>1</span>確認樣品已完成 17.7 耐久試驗，記錄宣告 Pmax</div>
+<div class="step"><span>2</span>安裝於夾具，出口裝盲板；接頭先自行測漏</div>
+<div class="step"><span>3</span>通電使閥門開啟，確認閥位</div>
+<div class="step"><span>4</span>低壓充水，由最高點排氣</div>
+<div class="step"><span>5</span>擦乾外表，集水容器歸零</div>
+<div class="step"><span>6</span>以針閥緩升至 1.5 × Pmax</div>
+<div class="step"><span>7</span>穩定後保壓 60 min，持續記錄</div>
+<div class="step"><span>8</span>緩洩壓，收集殘留水並稱重</div>
+<div class="step"><span>9</span>判定 ≤ 5 cm³/h，並執行開/關功能確認</div>
+</div>
+</section>
+
+<section id="s8"><h2>8. 試驗壓力與判定計算工具</h2>
+<div class="calc" id="calcRoot">
+<label>宣告最大工作壓力<input id="pIn" type="number" min="0" step="0.1" value="1.6"></label>
+<label>單位<select id="pU"><option value="MPa">MPa</option><option value="bar">bar</option><option value="psi">psi</option></select></label>
+<label>收集洩漏量 (g)<input id="wIn" type="number" min="0" step="0.01" value="0"></label>
+<label>實際保壓時間 (min)<input id="tIn" type="number" min="1" step="1" value="60"></label>
+<button type="button" id="cBtn">計算</button>
+</div>
+<div id="cOut" aria-live="polite" style="margin-top:10px"></div>
+</section>
+
+<section id="s9"><h2>9. 安全與實務注意事項</h2>
+<ul>
+<li>以<b>水</b>加壓；禁止以空氣/氮氣替代（壓縮能量高，破裂風險大）。</li>
+<li>系統所有元件額定壓力 ≥ 1.5 × 最大試驗壓力（本設計 ≥ 6 MPa）。</li>
+<li>防護罩門開啟時互鎖洩壓；加壓中禁止鎖緊接頭。</li>
+<li>常閉型電磁閥需持續通電 1 h，注意線圈溫升與通電電壓（依額定）。</li>
+<li>夾具接頭洩漏不可計入，也不可流入集水盤：接頭置於集水範圍外或另設擋水。</li>
+<li>壓力傳送器、天平需定期校正，並納入量測不確定度評估。</li>
+</ul>
+<div class="note">本頁為工程設計參考與教學示意；建議值（升壓速率、精度、設備額定）並非標準條文要求，正式試驗應依適用標準版本與實驗室程序書執行。</div>
+</section>
+</main>
+<footer>依據 IEC/UL 60730-2-8 18.101.1 條文敘述整理｜設計示意</footer>
+<script>
+(function(){
+const r=document.getElementById('calcRoot'),o=document.getElementById('cOut');
+function calc(){
+ const p=parseFloat(document.getElementById('pIn').value),u=document.getElementById('pU').value,
+ w=parseFloat(document.getElementById('wIn').value),t=parseFloat(document.getElementById('tIn').value);
+ if(!(p>0)||!(t>0)||!(w>=0)){o.innerHTML='<span class="fail">請輸入有效正數。</span>';return;}
+ const toMPa={MPa:1,bar:0.1,psi:0.00689476}[u];const pm=p*toMPa,pt=pm*1.5;
+ const rate=w/(t/60);const ok=rate<=5;
+ let warn=pt>4?'<br><span class="fail">⚠ 試驗壓力超過本設計 4.0 MPa 額定，需升級設備。</span>':'';
+ if(pm>1.6)warn+='<br><span style="color:var(--wa)">⚠ 宣告壓力 > 1.6 MPa，超出 60730-2-8 適用範圍，請確認適用標準。</span>';
+ o.innerHTML='試驗壓力 = 1.5 × '+pm.toFixed(3)+' MPa = <span class="res">'+pt.toFixed(3)+' MPa（'+(pt*10).toFixed(2)+' bar / '+(pt/0.00689476).toFixed(0)+' psi）</span><br>'+
+ '安全閥建議設定 ≈ '+(pt*1.1).toFixed(2)+' MPa<br>洩漏率 = '+rate.toFixed(2)+' cm³/h → <span class="res '+(ok?'pass':'fail')+'">'+(ok?'符合 (≤ 5 cm³/h)':'不符合 (> 5 cm³/h)')+'</span>'+warn;
+}
+document.getElementById('cBtn').addEventListener('click',calc);calc();
+})();
+</script>
+</body>
+</html>

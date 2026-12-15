@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IEC 60730-2-8 Annex BB 瞬態壓力（水錘）量測配置圖解</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--tx:#1d2733;--mu:#5b6b7c;--ac:#0b62c4;--wa:#2a9df4;--hi:#e8590c;--bd:#d6dee8}
+@media(prefers-color-scheme:dark){:root{--bg:#10161d;--card:#18212b;--tx:#e4ebf2;--mu:#9aabbd;--bd:#2c3a48}}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+header{background:linear-gradient(120deg,#0b3d75,#0b62c4);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.3rem}header p{margin:4px 0 0;opacity:.85;font-size:.9rem}
+main{max-width:1150px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--ac)}
+.warn{border-left:5px solid var(--hi);background:rgba(232,89,12,.08);padding:10px 12px;border-radius:6px;font-size:.88rem}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+svg{width:100%;height:auto;background:var(--card)}
+.comp{cursor:pointer}.comp:hover>*,.comp.sel>*{stroke:var(--hi)!important}
+.lbl{font-size:12px;font-weight:bold;fill:var(--tx);pointer-events:none}
+.pipe{fill:none;stroke:#8a99a8;stroke-width:5}
+.flow{fill:none;stroke:var(--wa);stroke-width:2.5;stroke-dasharray:8 10;animation:f 1s linear infinite}
+.flow.off{animation:none;stroke:transparent}@keyframes f{to{stroke-dashoffset:-18}}
+#info{min-height:180px}#info .tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:10px;margin-left:6px}
+.std{background:#d3f9d8;color:#1b5e20}.inf{background:#fff3bf;color:#7a5b00}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border:1px solid var(--bd);padding:6px;text-align:center}th{background:rgba(11,98,196,.1)}
+ol li{margin-bottom:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+select,input,button{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button{background:var(--ac);color:#fff;border:none;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hi)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.res div{background:rgba(11,98,196,.07);border-radius:8px;padding:8px}.res b{display:block;font-size:1.15rem;color:var(--ac)}
+canvas{width:100%;height:220px;border:1px solid var(--bd);border-radius:8px}
+small{color:var(--mu)}
+</style></head><body>
+<header><h1>IEC 60730-2-8:2018+AMD1:2021 Annex BB（規範性）</h1>
+<p>水閥引起之瞬態壓力（水錘）量測配置 — 互動式圖解說明</p></header>
+<main>
+<div class="card warn">⚠ 本頁為教學示意。<b>綠色標籤</b>＝原文 Annex BB 圖例明列（項目 1–9）；<b>黃色標籤</b>＝圖中有編號但本頁圖例未列出（項目 10–22），說明係依圖形符號<b>推測</b>，請以標準原文完整圖例為準。計算器為理論估算，不能取代實測。</div>
+
+<div class="grid">
+<div class="card"><h2>① 系統配置圖（點選元件查看說明）</h2>
+<svg viewBox="0 0 760 430" role="img" aria-label="Annex BB 測試配置示意圖">
+ <!-- loop pipes 9 -->
+ <path class="pipe" d="M150 330 H60 V40 H560 V250" style="stroke-width:9"/>
+ <path id="pTest" class="flow" d="M150 330 H60 V40 H560 V250"/>
+ <!-- main line 21 tank->flowmeter->valves -->
+ <path class="pipe" d="M190 250 H600"/>
+ <path id="pMain" class="flow" d="M600 250 H190"/>
+ <!-- pump line -->
+ <path class="pipe" d="M190 320 H640"/>
+ <path id="pPump" class="flow" d="M640 320 H190"/>
+ <path class="pipe" d="M600 250 V290 M560 250 V290"/>
+ <!-- Tank 5 -->
+ <g class="comp" data-k="5"><rect x="120" y="110" width="80" height="240" rx="30" fill="#c9d6e3" stroke="#556" stroke-width="2"/></g><text class="lbl" x="152" y="235">5</text>
+ <!-- gauge 6 -->
+ <g class="comp" data-k="6"><circle cx="160" cy="92" r="12" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="156" y="74">6</text>
+ <g class="comp" data-k="10"><rect x="95" y="60" width="16" height="26" fill="#eee" stroke="#333" stroke-width="2"/></g><text class="lbl" x="96" y="54">10</text>
+ <g class="comp" data-k="11"><rect x="210" y="60" width="16" height="26" fill="#eee" stroke="#333" stroke-width="2"/></g><text class="lbl" x="210" y="54">11</text>
+ <g class="comp" data-k="18"><rect x="178" y="80" width="14" height="14" fill="#ffd8a8" stroke="#333" stroke-width="2"/></g><text class="lbl" x="196" y="80">18</text>
+ <g class="comp" data-k="19"><rect x="178" y="60" width="14" height="14" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="196" y="64">19</text>
+ <path class="pipe" d="M172 92 H290" style="stroke-width:3"/>
+ <g class="comp" data-k="17"><rect x="250" y="84" width="16" height="16" fill="#ffd8a8" stroke="#333" stroke-width="2"/></g><text class="lbl" x="250" y="78">17</text>
+ <g class="comp" data-k="7"><rect x="290" y="80" width="34" height="24" fill="#e7f5ff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="300" y="74">7</text><text x="330" y="97" font-size="11" fill="currentColor">→ 壓縮空氣</text>
+ <!-- pump branch items -->
+ <g class="comp" data-k="22"><rect x="215" y="335" width="16" height="16" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="212" y="370">22</text>
+ <g class="comp" data-k="12"><rect x="250" y="335" width="16" height="16" fill="#ffd8a8" stroke="#333" stroke-width="2"/></g><text class="lbl" x="250" y="370">12</text>
+ <g class="comp" data-k="4"><polygon points="300,312 316,320 300,328" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="302" y="305">4</text>
+ <g class="comp" data-k="3"><rect x="360" y="330" width="16" height="16" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="362" y="365">3</text>
+ <g class="comp" data-k="2"><circle cx="440" cy="320" r="16" fill="#d0ebff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="436" y="350">2</text>
+ <!-- control 16 -->
+ <g class="comp" data-k="16.1"><rect x="330" y="240" width="22" height="22" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="322" y="232">16.1</text>
+ <g class="comp" data-k="16.3"><rect x="400" y="160" width="36" height="36" fill="#f3f0ff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="440" y="158">16.3</text>
+ <g class="comp" data-k="16.2"><rect x="408" y="115" width="20" height="26" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="432" y="122">16.2</text>
+ <path d="M341 240 V178 H400 M418 196 V305" stroke="#888" stroke-dasharray="4 3" fill="none"/>
+ <text class="lbl" x="250" y="242">21</text>
+ <g class="comp" data-k="20"><rect x="470" y="240" width="22" height="22" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="472" y="232">20</text>
+ <!-- 13 & 15 -->
+ <g class="comp" data-k="13"><rect x="520" y="242" width="14" height="16" fill="#fff" stroke="#333" stroke-width="2"/><rect x="553" y="210" width="14" height="16" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="535" y="205">13</text>
+ <g class="comp" data-k="15"><rect x="585" y="238" width="30" height="24" fill="#ffc9c9" stroke="#c92a2a" stroke-width="3"/></g><text class="lbl" x="620" y="275">15 受測閥</text>
+ <g class="comp" data-k="8"><rect x="600" y="190" width="24" height="24" fill="#fff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="604" y="184">8</text>
+ <path d="M612 214 V238 M624 202 H660" stroke="#555" fill="none"/>
+ <g class="comp" data-k="14"><rect x="660" y="185" width="44" height="34" fill="#e6fcf5" stroke="#333" stroke-width="2"/></g><text class="lbl" x="676" y="178">14</text>
+ <g class="comp" data-k="1"><polygon points="560,290 720,290 700,380 580,380" fill="#d0ebff" stroke="#333" stroke-width="2"/></g><text class="lbl" x="635" y="345">1</text>
+ <g class="comp" data-k="9"><rect x="52" y="120" width="16" height="140" fill="transparent" stroke="transparent"/></g><text class="lbl" x="20" y="200">9.1~9.7</text>
+</svg>
+<div class="ctrl"><button type="button" id="bRun">▶ 循環運轉</button><button type="button" id="bTest">⚡ 模擬受測閥關閉</button><small id="st">狀態：靜止</small></div>
+</div>
+<div class="card" id="info" aria-live="polite"><h2>元件說明</h2><p>點選左圖中的元件（例如紅色的 15 受測閥）。</p></div>
+</div>
+
+<div class="card"><h2>② 測試原理與流程（概念）</h2>
+<ol>
+<li><b>建立靜壓</b>：補償水槽（5，≥350 L，內含氣墊）以壓縮空氣經減壓閥（7）加壓，使系統靜壓達 <b>0.6 MPa（6 bar）</b>。</li>
+<li><b>選擇測試管</b>：依受測閥口徑，以手動閥（13）選用對應之約 <b>9 m</b> 測試管（9.1–9.7），其他管路隔離。</li>
+<li><b>建立流量</b>：泵（2，≥100 L/min @ 1 MPa）由水箱（1）抽水，經止回閥（4）送入系統；受測閥全開時管內流速<b>不超過 2 m/s</b>。</li>
+<li><b>動作受測閥</b>：依產品條文規定使受測閥（15）關閉，水柱突然減速 → 產生壓力波（水錘）。</li>
+<li><b>量測</b>：緊鄰受測閥上游的壓力傳感器（8，0–1.6 MPa，固有頻率 &gt;200 Hz）擷取瞬態壓力，以記錄器（14）記錄峰值，判定是否超過標準限值。</li>
+</ol>
+<small>判定限值、動作次數等請依標準正文對應條款（非 Annex BB 本頁內容）。</small></div>
+
+<div class="card"><h2>③ 測試管規格（項目 9）與 2 m/s 對應最大流量</h2>
+<div style="overflow-x:auto"><table><tr><th>項目</th><th>管徑</th><th>外徑×壁厚</th><th>內徑（計算）</th><th>2 m/s 時流量（計算）</th></tr>
+<tbody id="tb"></tbody></table></div>
+<small>材質：鋼管或內襯銅管，壁厚 1.0–2.0 mm，長度約 9 m；9.4 彎曲半徑 ≥300 mm，其餘依比例。內徑與流量為本頁換算值 Q = v·πd²/4。</small></div>
+
+<div class="card"><h2>④ 水錘壓力估算器（Joukowsky，理論值）</h2>
+<div class="ctrl">
+<label>測試管 <select id="sP"></select></label>
+<label>流速 v (m/s) <input id="iV" type="number" value="2" min="0.1" max="2" step="0.1" style="width:80px"></label>
+<label>關閉時間 (ms) <input id="iT" type="number" value="10" min="1" max="2000" style="width:90px"></label>
+<label>波速 a (m/s) <input id="iA" type="number" value="1300" min="300" max="1500" style="width:90px"></label>
+</div>
+<div class="res" id="res"></div>
+<canvas id="cv" width="900" height="220" aria-label="壓力波形示意"></canvas>
+<small>Δp = ρ·a·Δv（關閉時間 ≤ 2L/a 時）；較慢關閉近似乘以 (2L/a)/t。實際峰值受閥關閉特性、空氣含量、管材彈性影響。波形為示意。</small>
+<p class="warn" id="msg" style="display:none"></p>
+</div>
+</main>
+<script>
+(()=>{
+const D={
+"1":["水箱（容器）","須有適當容量並盛水，作為泵的吸水來源與受測閥排水回收。",1],
+"2":["泵","能力至少 100 L/min @ 動壓 1 MPa（10 bar）。",1],
+"3":["旁通閥","調整泵輸出流量用；若泵本身可調（如變頻），可不需要。",1],
+"4":["止回閥 1¼ in","防止系統壓力回流至泵。",1],
+"5":["補償水槽","容量至少 350 L；內含空氣墊，維持靜壓穩定，並作為壓力波反射邊界（使測試管長度約 9 m 有意義）。",1],
+"6":["壓力表","監視補償水槽／系統靜壓（目標 0.6 MPa）。",1],
+"7":["減壓閥 3/8 in","調節進入補償水槽的壓縮空氣壓力，以設定系統靜壓。",1],
+"8":["壓力傳感器","量測範圍：大氣壓至 1.6 MPa（16 bar）；固有頻率 >200 Hz，以捕捉毫秒級瞬態壓力峰值。裝於受測閥上游。",1],
+"9":["測試管 9.1–9.7","鋼管或內襯銅管，壁厚 1.0–2.0 mm，長約 9 m；內徑須使受測閥全開、靜壓 0.6 MPa 時流速不超過 2 m/s。9.4 彎曲半徑 ≥300 mm。",1],
+"10":["（推測）水位計／液位指示","圖中在水槽左上方，向下插入水槽。本頁圖例未列出。",0],
+"11":["（推測）水位計／液位指示或排氣","圖中在水槽右上方。本頁圖例未列出。",0],
+"12":["（推測）電磁閥（排水／洩壓）","符號帶電磁致動器，位於泵出口支路。本頁圖例未列出。",0],
+"13":["（推測）手動切斷閥","用於選擇使用哪一根測試管（9.1–9.7）。本頁圖例未列出。",0],
+"14":["（推測）記錄器／示波器","接壓力傳感器 8，記錄瞬態壓力波形與峰值。本頁圖例未列出。",0],
+"15":["（推測）受測閥（樣品）安裝位置","引線指向管路末端閥門位置。本頁圖例未列出。",0],
+"16.1":["（推測）壓力變送器","P/I 符號，回授壓力給控制器。",0],
+"16.2":["（推測）設定器／調整器","可調元件符號，設定目標壓力。",0],
+"16.3":["（推測）控制器／變頻器","依 16.1 回授調整泵 2 轉速（虛線為訊號線）。",0],
+"17":["（推測）電磁閥（進氣）","壓縮空氣進入補償水槽的開關。",0],
+"18":["（推測）電磁閥","水槽頂部管路。",0],
+"19":["（推測）手動閥（排氣）","水槽頂部，排除空氣。",0],
+"20":["（推測）流量計","Q/I 符號，確認流速不超過 2 m/s。",0],
+"21":["（推測）主供水管","水槽至受測閥的連接管。",0],
+"22":["（推測）安全閥／洩壓閥","彈簧符號，防止系統過壓。",0]};
+const info=document.getElementById('info');
+document.querySelectorAll('.comp').forEach(g=>{g.setAttribute('tabindex','0');
+const f=()=>{document.querySelectorAll('.comp.sel').forEach(x=>x.classList.remove('sel'));g.classList.add('sel');const d=D[g.dataset.k];
+info.innerHTML=`<h2>${g.dataset.k}．${d[0]}<span class="tag ${d[2]?'std':'inf'}">${d[2]?'原文圖例':'推測'}</span></h2><p>${d[1]}</p>`;};
+g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter')f();});});
+// flow anim
+const fl=[...document.querySelectorAll('.flow')];fl.forEach(p=>p.classList.add('off'));let run=false;const st=document.getElementById('st');
+document.getElementById('bRun').addEventListener('click',()=>{run=!run;fl.forEach(p=>p.classList.toggle('off',!run));st.textContent=run?'狀態：循環中（受測閥開啟）':'狀態：靜止';});
+document.getElementById('bTest').addEventListener('click',()=>{fl.forEach(p=>p.classList.add('off'));run=false;st.textContent='狀態：受測閥關閉 → 傳感器 8 擷取壓力波';drawWave();});
+// table
+const P=[["9.1","3/8 in",15,1],["9.2","1/2 in",18,1],["9.3","3/4 in",22,1],["9.4","1 in",28,1.5],["9.5","1¼ in",35,1.5],["9.6","1½ in",42,1.5],["9.7","2 in",54,2]];
+const tb=document.getElementById('tb'),sP=document.getElementById('sP');
+P.forEach((p,i)=>{const d=p[2]-2*p[3],q=2*Math.PI*(d/1000)**2/4*60000;
+tb.insertAdjacentHTML('beforeend',`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}×${p[3]} mm</td><td>${d} mm</td><td>${q.toFixed(1)} L/min</td></tr>`);
+sP.insertAdjacentHTML('beforeend',`<option value="${i}">${p[0]} (${p[1]})</option>`);});
+const cl=(v,a,b,d)=>{v=parseFloat(v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const res=document.getElementById('res'),msg=document.getElementById('msg');let R={};
+function calc(){const p=P[sP.value],d=p[2]-2*p[3];const v=cl(iV.value,0.1,2,2),t=cl(iT.value,1,2000,10),a=cl(iA.value,300,1500,1300);
+msg.style.display=(parseFloat(iV.value)>2)?'block':'none';msg.textContent='流速已限制為 2 m/s（Annex BB 上限）。';
+const L=9,Tr=2*L/a*1000,dp=1000*a*v*Math.min(1,Tr/t)/1e6,pk=0.6+dp,Q=v*Math.PI*(d/1000)**2/4*60000;R={Tr,dp,pk,t};
+res.innerHTML=`<div>流量<b>${Q.toFixed(1)} L/min</b></div><div>波往返時間 2L/a<b>${Tr.toFixed(1)} ms</b></div><div>${t<=Tr?'快速關閉（完全水錘）':'慢速關閉（折減）'}<b>Δp ≈ ${dp.toFixed(2)} MPa</b></div><div>估算峰值（靜壓 0.6 + Δp）<b style="color:${pk>1.6?'#e03131':'var(--ac)'}">${pk.toFixed(2)} MPa</b>${pk>1.6?'<small>超出傳感器 1.6 MPa 量程</small>':''}</div>`;drawWave();}
+['input','change'].forEach(e=>[sP,iV,iT,iA].forEach(x=>x.addEventListener(e,calc)));
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function drawWave(){const W=cv.width,H=cv.height,dark=matchMedia('(prefers-color-scheme:dark)').matches;cx.clearRect(0,0,W,H);
+const mx=Math.max(2,R.pk*1.15),y=p=>H-20-(p/mx)*(H-40),T=120;cx.strokeStyle=dark?'#556':'#ccd';cx.fillStyle=dark?'#ccd':'#555';cx.font='13px sans-serif';
+[0.6,1.6].forEach(p=>{cx.setLineDash([5,4]);cx.beginPath();cx.moveTo(40,y(p));cx.lineTo(W,y(p));cx.stroke();cx.fillText(p+' MPa',2,y(p)-3);});cx.setLineDash([]);
+cx.strokeStyle='#0b62c4';cx.lineWidth=2;cx.beginPath();
+for(let i=0;i<=W-40;i++){const t=i/(W-40)*T-10;let p=0.6;if(t>0){const tc=Math.min(1,t/R.t),env=Math.exp(-t/45);p=0.6+R.dp*tc*env*Math.cos(Math.PI*Math.max(0,t-R.t)/R.Tr);}
+i?cx.lineTo(40+i,y(Math.max(0,p))):cx.moveTo(40,y(p));}cx.stroke();cx.fillText('時間 → （示意，約 '+T+' ms）',W-220,H-4);}
+calc();
+})();
+</script></body></html>

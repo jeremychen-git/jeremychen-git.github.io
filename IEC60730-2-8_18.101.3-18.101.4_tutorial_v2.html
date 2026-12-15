@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEC 60730-2-8 §18.101.3～18.101.4 防水錘與熱塑性閥體測試 圖解教學</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2632;--mut:#5a6878;--line:#d6dee7;--acc:#0b6bcb;--hi:#d63a2f;--lo:#1e6fd9;--ok:#1f8a4c;--warn:#b26a00;--water:#8cc0ec;--pipe:#7d8a97;--soft:rgba(11,107,203,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#10151b;--card:#19212a;--ink:#e6edf3;--mut:#9aa8b6;--line:#2d3945;--acc:#4ea1ff;--hi:#ff6b5e;--lo:#5aa2ff;--ok:#46c47e;--warn:#f0a640;--water:#3f78ad;--pipe:#8090a0;--soft:rgba(78,161,255,.10)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;line-height:1.65}
+#iec-root{max-width:1120px;margin:0 auto;padding:14px}
+h1{font-size:1.6rem;margin:12px 0 2px}h2{font-size:1.25rem;margin:0 0 10px;border-left:5px solid var(--acc);padding-left:10px}
+h3{font-size:1.05rem;margin:16px 0 6px}.sub{color:var(--mut);margin:0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+nav a{font-size:.82rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--acc);text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.cl{display:inline-block;font-size:.8rem;font-weight:700;color:#fff;background:var(--acc);border-radius:6px;padding:1px 8px;margin-right:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.box h4{margin:0 0 4px;font-size:.98rem}
+.req{border-left:5px solid var(--hi);background:rgba(214,58,47,.08);padding:8px 12px;border-radius:6px;margin:8px 0}
+.tip{border-left:5px solid var(--ok);background:rgba(31,138,76,.09);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.93rem}
+.warn{border-left:5px solid var(--warn);background:rgba(240,166,64,.12);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.93rem}
+ul,ol{padding-left:1.3em;margin:6px 0}li{margin:2px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}.tw{overflow-x:auto}
+.note{font-size:.86rem;color:var(--mut)}
+svg{max-width:100%;height:auto}svg text{font-family:inherit}
+button{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.gh{background:transparent;color:var(--acc)}button[aria-pressed=true]{background:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label.f{font-size:.9rem;font-weight:600}
+input[type=number],select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:120px}
+.out{font-variant-numeric:tabular-nums;font-weight:700}
+.pill{display:inline-block;font-size:.78rem;padding:0 8px;border-radius:999px;border:1px solid currentColor}
+.pass{color:var(--ok)}.fail{color:var(--hi)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.flow .st{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.86rem;background:var(--soft)}
+.flow .st b{display:block;color:var(--acc)}
+.arrow{align-self:center;color:var(--mut)}
+.hot{cursor:pointer}.hot:hover rect,.hot:focus rect,.hot.on rect{stroke:var(--hi);stroke-width:3}
+#bb-info{min-height:3.2em}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:5px 0;cursor:pointer}
+.steps li.on{border-color:var(--acc);background:var(--soft)}
+.steps li b{color:var(--acc)}
+footer{font-size:.8rem;color:var(--mut);padding:12px 2px 30px}
+</style>
+</head>
+<body>
+<div id="iec-root">
+<h1>IEC 60730-2-8 §18.101.3 ～ §18.101.4 圖解教學</h1>
+<p class="sub">防水錘特性（Anti-water hammer）測試 ＋ Annex BB／EE 測試回路 ＋ 熱塑性閥體長期耐壓（Annex CC）｜依據 IEC 60730-2-8:2018+AMD1:2021 CSV（Ed 3.1）</p>
+<nav aria-label="章節">
+<a href="#s0">0 總覽</a><a href="#s1">18.101.3</a><a href="#s2">Annex BB 回路</a><a href="#s3">BB 程序</a><a href="#s4">18.101.3.1</a><a href="#s5">18.101.3.2</a><a href="#s6">18.101.3.3</a><a href="#s7">Annex EE 對照</a><a href="#s8">18.101.4</a><a href="#s9">18.101.4.1／CC.1</a><a href="#s10">18.101.4.3／CC.2</a><a href="#s11">檢核表</a>
+</nav>
+
+<!-- 0 -->
+<section class="card" id="s0">
+<h2>0. 總覽：哪些測試、適用誰、判定什麼</h2>
+<svg viewBox="0 0 1000 300" role="img" aria-label="18.101.3 與 18.101.4 適用性決策流程">
+<defs><marker id="m" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#7d8a97"/></marker></defs>
+<g font-size="13" fill="currentColor">
+<rect x="10" y="20" width="220" height="56" rx="8" fill="none" stroke="#0b6bcb" stroke-width="2"/><text x="120" y="44" text-anchor="middle">電動水閥直接接自來水主管？</text><text x="120" y="64" text-anchor="middle" fill="#7d8a97">(intended for water supply mains)</text>
+<line x1="230" y1="48" x2="290" y2="48" stroke="#7d8a97" stroke-width="2" marker-end="url(#m)"/><text x="260" y="40" text-anchor="middle" font-size="11">是</text>
+<rect x="292" y="10" width="230" height="76" rx="8" fill="none" stroke="#0b6bcb" stroke-width="2"/><text x="407" y="36" text-anchor="middle">有宣告「防水錘特性」？</text><text x="407" y="56" text-anchor="middle" fill="#7d8a97">（宣告事項，見 Table 1）</text><text x="407" y="74" text-anchor="middle" fill="#7d8a97" font-size="11">EE 適用條件：Table 1 req. 115</text>
+<line x1="522" y1="48" x2="582" y2="48" stroke="#7d8a97" stroke-width="2" marker-end="url(#m)"/><text x="552" y="40" text-anchor="middle" font-size="11">是</text>
+<rect x="584" y="10" width="400" height="76" rx="8" fill="rgba(214,58,47,.08)" stroke="#d63a2f" stroke-width="2"/><text x="784" y="32" text-anchor="middle" font-weight="700">18.101.3 防水錘三項測試</text><text x="784" y="52" text-anchor="middle">.1 低壓開閥壓降｜.2 額定壓開閥壓降｜.3 關閥瞬態壓力</text><text x="784" y="72" text-anchor="middle" fill="#7d8a97">回路：Annex BB，或（≤1 MPa 且屬 IEC 60335-1 範圍）Annex EE</text>
+<rect x="10" y="130" width="220" height="56" rx="8" fill="none" stroke="#0b6bcb" stroke-width="2"/><text x="120" y="154" text-anchor="middle">閥體為熱塑性材料？</text><text x="120" y="174" text-anchor="middle" fill="#7d8a97">且接自來水主管</text>
+<line x1="230" y1="158" x2="290" y2="158" stroke="#7d8a97" stroke-width="2" marker-end="url(#m)"/><text x="260" y="150" text-anchor="middle" font-size="11">是</text>
+<rect x="292" y="130" width="230" height="56" rx="8" fill="none" stroke="#0b6bcb" stroke-width="2"/><text x="407" y="154" text-anchor="middle">用途為水龍頭／淋浴出水控制？</text><text x="407" y="174" text-anchor="middle" fill="#7d8a97">tap and shower outlets</text>
+<line x1="522" y1="146" x2="582" y2="120" stroke="#7d8a97" stroke-width="2" marker-end="url(#m)"/><text x="548" y="124" font-size="11">否</text>
+<line x1="522" y1="170" x2="582" y2="210" stroke="#7d8a97" stroke-width="2" marker-end="url(#m)"/><text x="548" y="206" font-size="11">是</text>
+<rect x="584" y="98" width="400" height="56" rx="8" fill="rgba(31,138,76,.09)" stroke="#1f8a4c" stroke-width="2"/><text x="784" y="120" text-anchor="middle" font-weight="700">18.101.4.1 → Annex CC.1</text><text x="784" y="140" text-anchor="middle">25 bar、Table CC.1 溫度／時間 ＋ 再延長 50%</text>
+<rect x="584" y="186" width="400" height="56" rx="8" fill="rgba(31,138,76,.09)" stroke="#1f8a4c" stroke-width="2"/><text x="784" y="208" text-anchor="middle" font-weight="700">18.101.4.3 → Annex CC.2</text><text x="784" y="228" text-anchor="middle">25 bar、Table CC.2 空氣溫度、500 h</text>
+<text x="784" y="275" text-anchor="middle" fill="#7d8a97" font-size="12">18.101.4.2 = Void（空白條文）</text>
+</g></svg>
+<div class="tw"><table>
+<tr><th>條文</th><th>測試名稱</th><th>關鍵條件</th><th>判定</th><th>方法／附錄</th></tr>
+<tr><td>18.101.3.1</td><td>低供水壓力下的壓降</td><td>開啟狀態入口調至 0.1 MPa → 關閉 → 20 s 後開啟</td><td>壓力任何時刻不得為負</td><td>Annex BB 或 EE</td></tr>
+<tr><td>18.101.3.2</td><td>額定入口壓力下的壓降</td><td>開啟狀態入口調至 0.6 MPa → 關閉 → 20 s 後開啟</td><td>開啟時壓力任何時刻不得為負</td><td>Annex BB 或 EE</td></tr>
+<tr><td>18.101.3.3</td><td>高壓下的瞬態壓力</td><td><b>關閉</b>狀態入口調至 0.6 MPa → 開啟 → 流量穩定後關閉</td><td>關閉時壓力任何時刻 ≤ 0.9 MPa</td><td>Annex BB 或 EE</td></tr>
+<tr><td>18.101.4.1</td><td>熱塑性閥體（非水龍頭／淋浴用途）</td><td>10 個新樣品、熱風循環烘箱、25 bar</td><td>見 CC.1</td><td>Annex CC.1</td></tr>
+<tr><td>18.101.4.3</td><td>熱塑性閥體（水龍頭／淋浴用途）</td><td>10 個新樣品、25 bar、500 h</td><td>見 CC.2</td><td>Annex CC.2</td></tr>
+</table></div>
+</section>
+
+<!-- 1 -->
+<section class="card" id="s1">
+<h2><span class="cl">18.101.3</span>防水錘特性（Anti-water hammer characteristics）</h2>
+<div class="req"><b>要求：</b>宣告具防水錘特性、且預定直接連接自來水主管的水閥，<b>開啟時</b>不得造成過大壓降，<b>關閉時</b>不得造成過大瞬態壓力。</div>
+<div class="grid2">
+<div class="box"><h4>為什麼「開啟」也要測？</h4>
+<p>閥門突然打開時，管內靜止的水要被加速，閥前壓力會先瞬間下降（負壓波）。若降到負值（低於大氣壓），可能吸入回流污染、產生汽化與二次撞擊。→ 18.101.3.1／.2 判定「不得為負」。</p></div>
+<div class="box"><h4>為什麼「關閉」要限 9 bar？</h4>
+<p>流動中的水被突然停止，動能轉成壓力升高（Joukowsky：ΔP = ρ·a·Δv）。靜壓 6 bar 時上限 9 bar，等於允許的瞬態升壓約 <b>3 bar</b>。條文 NOTE 說明這是反映家用配管愈來愈常用較小管徑。</p></div>
+</div>
+<h3>方法選擇：Annex BB 還是 Annex EE？</h3>
+<ul>
+<li><b>Annex EE：</b>適用於連接自來水主管、最高工作壓力 ≤ 1.0 MPa（10 bar），且屬 IEC 60335-1 範圍內（家電用）的水閥（Table 1, requirement 115）。</li>
+<li><b>Annex BB：</b>其他情況的通用方法。</li>
+</ul>
+<div class="tip"><b>NOTE 1／NOTE 2 的工程意義：</b>多數國家依配管規範已有防範，因此通常不會發生水錘；DN 15 以下、經軟管接入設備的水閥，一般不會造成損壞性的水錘。NOTE 屬資訊性說明，不構成豁免；是否需要測試仍取決於產品是否宣告防水錘特性。</div>
+</section>
+
+<!-- 2 -->
+<section class="card" id="s2">
+<h2><span class="cl">Annex BB</span>暫態壓力量測回路（Figure BB.1 概念重繪）</h2>
+<p class="note">下圖為依 Key 說明重新繪製的<b>概念示意</b>，元件相對位置非原圖比例。點選（或 Tab 鍵＋Enter）各編號查看規格。</p>
+<svg id="bb-svg" viewBox="0 0 1000 430" role="group" aria-label="Annex BB 測試回路示意圖">
+<g fill="none" stroke="#7d8a97" stroke-width="5">
+ <path d="M120 360 H260"/><path d="M300 360 H420 V250 H470"/>
+ <path d="M560 250 V120 H880 V250"/>
+ <path d="M880 290 V360 H780"/>
+</g>
+<g fill="none" stroke="#7d8a97" stroke-width="2" stroke-dasharray="6 5"><path d="M300 360 V395 H230 V360"/><path d="M515 300 V330 H620"/><path d="M780 360 H700 V330"/></g>
+<rect x="40" y="300" width="80" height="100" rx="6" fill="#8cc0ec" opacity=".55"/>
+<g id="bb-items" font-size="13" fill="currentColor"></g>
+<text x="720" y="108" font-size="12" fill="currentColor">9：試驗管約 9 m（9.1～9.7 依流速選用）</text>
+<text x="860" y="420" font-size="11" fill="#7d8a97" text-anchor="end">概念示意，非原圖</text>
+</svg>
+<div id="bb-info" class="box" aria-live="polite">點選圖上編號以顯示說明。</div>
+
+<h3>Item 9：試驗管尺寸與流速計算器</h3>
+<p>BB 要求：閥全開、靜壓 0.6 MPa 下，管內流速 <b>不得超過 2 m/s</b>；並使用製造商宣告可配合該閥之<b>最小管徑</b>（且不超過 2 m/s）。管壁 1.0～2.0 mm、長約 9 m，鋼管或附內襯銅管。</p>
+<div class="row"><label class="f" for="q-in">於 0.6 MPa 量得流量 (l/min)</label><input type="number" id="q-in" value="20" min="0.1" max="2000" step="0.1"><span id="q-msg" class="note" aria-live="polite"></span></div>
+<div class="tw"><table id="pipe-tab"><thead><tr><th>項目</th><th>標稱</th><th>外徑×壁厚</th><th>內徑（計算）</th><th>流速</th><th>≤ 2 m/s？</th></tr></thead><tbody></tbody></table></div>
+<p class="note">內徑 = 外徑 − 2×壁厚；流速 v = Q / (π·d²/4)。「建議」欄為滿足 2 m/s 的最小管，實際仍須與製造商宣告的最小配管尺寸比對。BB 的 NOTE 提到，忽略流阻時開閉閥靜壓差可寫為 Δp = 0.5·ρ·v²。</p>
+</section>
+
+<!-- 3 -->
+<section class="card" id="s3">
+<h2><span class="cl">Annex BB</span>量測程序 a)～l)（點選步驟對照測試）</h2>
+<ol class="steps" id="bb-steps">
+<li data-t="prep"><b>a)</b> 閥接流量量測裝置（20），於 0.6 MPa 量流量，選擇使流速 &lt; 2 m/s 的管。</li>
+<li data-t="prep"><b>b)</b> 閥接到製造商宣告的最小配管尺寸（且不超過 2 m/s），致動器接<b>電脈衝產生器</b>。</li>
+<li data-t="t1"><b>c)</b> 以減壓器（7）與泵壓力（電位器 16.2 或旁通閥 3）調到 0.1 MPa。</li>
+<li data-t="t1"><b>d)</b> 啟動泵（2）與空氣壓力閥（17）充填補償槽；液位控制器（10）（11）配合閥（18）（12）、減壓閥（19）、減壓器（7），使液位穩定在容器約 75%。</li>
+<li data-t="t1"><b>e)</b> 反覆操作樣品閥完全排氣；多腔閥每一腔都要排氣。</li>
+<li data-t="t1"><b>f)</b> 檢查容器壓力與液位，必要時修正。</li>
+<li data-t="t1"><b>g)</b> 記錄器（14）由樣品閥<b>啟動點</b>觸發，記錄壓力傳感器（8）的訊號。</li>
+<li data-t="t1"><b>h)</b> 開啟樣品閥 2 s 後關閉。</li>
+<li data-t="t1"><b>i)</b> 檢查記錄是否符合要求。</li>
+<li data-t="t3"><b>j)</b> 樣品閥關閉狀態下將容器壓力調至 0.6 MPa，必要時重新排氣；此量測由<b>關閉點（switch-off point）</b>觸發。</li>
+<li data-t="t3"><b>k)</b> 開啟 2 s 後關閉，讀取記錄器結果。</li>
+<li data-t="all"><b>l)</b> 必要時重複 g)（0.1 MPa）～ k)。</li>
+</ol>
+<div id="step-note" class="tip" aria-live="polite">點選步驟查看對應測試。</div>
+<div class="warn"><b>條文間需注意的差異：</b>18.101.3.1／.2 寫「關閉 → 20 s 後再開啟」，而 BB 程序 h)、k) 寫「開啟 2 s 後關閉」；BB 程序也沒有單獨列出 0.6 MPa「開啟壓降」（18.101.3.2）的步驟。實驗室作業程序應明確寫出以主條文 18.101.3.x 的動作順序與判定為準、BB 提供回路與記錄方法，並在報告中記錄實際的時序。建議與認證機構（CB／NCB）確認一致的解讀。</div>
+</section>
+
+<!-- 4,5,6 waveform -->
+<section class="card" id="s4">
+<h2><span class="cl">18.101.3.1</span>低供水壓力下的壓降（Pressure drop at low supply pressure）</h2>
+<div class="flow"><div class="st"><b>①</b>閥開啟，入口調至 0.1 MPa（1 bar）</div><span class="arrow">→</span><div class="st"><b>②</b>關閉閥門，靜置 20 s</div><span class="arrow">→</span><div class="st"><b>③</b>再次開啟，記錄閥入口壓力</div><span class="arrow">→</span><div class="st"><b>判定</b>壓力任何時刻 ≥ 0（不得為負）</div></div>
+<p class="note">量測點：BB 的樣品閥（15）入口／EE 的（10）入口；調壓：泵或旁通閥（BB/EE item 2、3）。</p>
+<div class="row" role="group" aria-label="波形範例"><button type="button" class="gh" data-w="w1" data-k="pass" aria-pressed="true">合格範例</button><button type="button" class="gh" data-w="w1" data-k="fail" aria-pressed="false">不合格範例</button></div>
+<svg id="w1" viewBox="0 0 900 260" aria-label="18.101.3.1 波形示意"></svg>
+<div class="tip">低壓（1 bar）下開閥是最嚴苛的負壓情境：靜壓餘裕只有 1 bar，開閥瞬間的負壓波很容易讓壓力降到 0 以下。</div>
+</section>
+
+<section class="card" id="s5">
+<h2><span class="cl">18.101.3.2</span>額定入口壓力下的壓降（Pressure drop at rated inlet pressure）</h2>
+<div class="flow"><div class="st"><b>①</b>閥開啟，入口調至 0.6 MPa（6 bar）</div><span class="arrow">→</span><div class="st"><b>②</b>關閉閥門，靜置 20 s</div><span class="arrow">→</span><div class="st"><b>③</b>再次開啟並記錄</div><span class="arrow">→</span><div class="st"><b>判定</b>開啟時壓力任何時刻 ≥ 0</div></div>
+<div class="row" role="group" aria-label="波形範例"><button type="button" class="gh" data-w="w2" data-k="pass" aria-pressed="true">合格範例</button><button type="button" class="gh" data-w="w2" data-k="fail" aria-pressed="false">不合格範例</button></div>
+<svg id="w2" viewBox="0 0 900 260" aria-label="18.101.3.2 波形示意"></svg>
+<div class="tip">與 .1 的差異：只有起始壓力不同（6 bar）。注意此項判定明文限定在「開啟時」；關閉時的升壓由 18.101.3.3 處理。</div>
+</section>
+
+<section class="card" id="s6">
+<h2><span class="cl">18.101.3.3</span>高壓下的瞬態壓力（Transient pressure at high pressure）</h2>
+<div class="flow"><div class="st"><b>①</b>閥<b>關閉</b>狀態，入口調至 0.6 MPa（6 bar）</div><span class="arrow">→</span><div class="st"><b>②</b>開啟，等流量穩定</div><span class="arrow">→</span><div class="st"><b>③</b>關閉，記錄關閉瞬間</div><span class="arrow">→</span><div class="st"><b>判定</b>壓力任何時刻 ≤ 0.9 MPa（9 bar）</div></div>
+<div class="row" role="group" aria-label="波形範例"><button type="button" class="gh" data-w="w3" data-k="pass" aria-pressed="true">合格範例</button><button type="button" class="gh" data-w="w3" data-k="fail" aria-pressed="false">不合格範例</button></div>
+<svg id="w3" viewBox="0 0 900 260" aria-label="18.101.3.3 波形示意"></svg>
+<h3>為什麼量測鏈要求 &gt; 200 Hz？</h3>
+<ul>
+<li>BB／EE 都要求壓力傳感器（8）量程為大氣壓～1.6 MPa（16 bar）、<b>自然頻率 &gt; 200 Hz</b>。</li>
+<li>EE 回路的銅管約 5 m，以波速約 1200 m/s 估算，週期 4L/a ≈ 17 ms（約 60 Hz）；第一個尖峰寬度僅數 ms。這是概念估算，不是標準規定。</li>
+<li>標準未規定取樣率；實務上記錄器的取樣率與頻寬應明顯高於傳感器頻寬，避免把尖峰「削平」而誤判合格。</li>
+</ul>
+<div class="warn">波形為<b>教學示意</b>（非實測），僅用來說明判定線與典型形狀。</div>
+</section>
+
+<!-- 7 -->
+<section class="card" id="s7">
+<h2><span class="cl">Annex EE</span>與 Annex BB 對照（≤ 1.0 MPa、IEC 60335-1 範圍）</h2>
+<div class="tw"><table>
+<tr><th>項目</th><th>Annex BB</th><th>Annex EE</th></tr>
+<tr><td>適用</td><td>通用</td><td>最高工作壓力 ≤ 1.0 MPa 且屬 IEC 60335-1 範圍（Table 1 req. 115）</td></tr>
+<tr><td>泵</td><td>≥ 100 l/min @ 動壓 1 MPa</td><td>同左</td></tr>
+<tr><td>補償槽</td><td>≥ 350 l；以液位控制器＋壓縮空氣維持約 75% 液位</td><td>≥ 100 l，裝水至 2/3</td></tr>
+<tr><td>壓力傳感器</td><td>大氣壓～1.6 MPa，自然頻率 &gt; 200 Hz</td><td>同左</td></tr>
+<tr><td>試驗管</td><td>鋼管或附內襯銅管，壁厚 1.0～2.0 mm，約 9 m；9.1～9.7 七種管徑</td><td>銅管，壁厚 1.0～1.5 mm，5 m ± 0.1 m，管徑不小於受測閥標稱尺寸</td></tr>
+<tr><td>彎管半徑</td><td>9.4 管 R ≥ 300 mm，其他管依適當半徑</td><td>R ≥ 300 mm</td></tr>
+<tr><td>流速</td><td>閥全開、靜壓 0.6 MPa 時 ≤ 2 m/s</td><td>閥全開、動壓 0.6 MPa 時 ≤ 2 m/s（以流量計換算）；超過時改用 BB item 9 的管</td></tr>
+<tr><td>其他元件</td><td>減壓器、液位控制器、電磁閥、空氣閥、洩氣閥、安全閥、流量計、泵控制（16.1～16.3）</td><td>止回閥、壓力表、¾ in 球閥、受測閥前隔離閥（10）</td></tr>
+<tr><td>致動器驅動</td><td>電脈衝產生器</td><td>適當的電源</td></tr>
+<tr><td>程序</td><td>a)～l)（見上一節）</td><td>a) 驗證流速 → b) 接電源 → c) 全開調 0.1 MPa → d) 排氣 → e) 檢查壓力 → f) 觸發記錄並測 .1 → g) 判定 → h) 0.6 MPa 開啟狀態重複 d)～g) 測 .2 → i) 0.6 MPa <b>關閉</b>狀態重新觸發測 .3 → j) 判定</td></tr>
+</table></div>
+<div class="tip">EE 的程序與 18.101.3.1～.3 的順序一一對應，較容易寫成實驗室作業程序；EE 也較精簡（5 m 管、100 l 槽），對家電用閥的實驗室建置成本較低。</div>
+</section>
+
+<!-- 8 -->
+<section class="card" id="s8">
+<h2><span class="cl">18.101.4</span>熱塑性材料閥體試驗（Test on valve bodies of thermoplastic material）</h2>
+<div class="req"><b>要求：</b>熱塑性閥體在預定使用時，必須承受可能遭遇的熱條件。</div>
+<div class="grid2">
+<div class="box"><h4>原理：潛變（Creep）</h4><p>塑膠在<b>溫度＋持續應力</b>下會隨時間慢慢變形，最後龜裂或爆裂。CC 以「提高空氣溫度」加速老化，以 25 bar 長時間保壓驗證閥體壽命。</p></div>
+<div class="box"><h4>分流</h4><ul><li>非水龍頭／淋浴用途 → <b>18.101.4.1 → CC.1</b></li><li>18.101.4.2 → <b>Void</b>（空白）</li><li>水龍頭／淋浴出水控制 → <b>18.101.4.3 → CC.2</b></li></ul></div>
+</div>
+<h3>CC.1 與 CC.2 共同的試驗設置</h3>
+<svg viewBox="0 0 900 230" role="img" aria-label="Annex CC 熱風循環烘箱中 10 個閥加壓示意">
+<rect x="250" y="20" width="620" height="190" rx="10" fill="rgba(214,58,47,.06)" stroke="#d63a2f" stroke-width="2"/>
+<text x="560" y="42" text-anchor="middle" font-size="14" fill="currentColor">熱風循環烘箱（空氣溫度維持在規定值 −5 °C 以內）</text>
+<path d="M120 130 H860" stroke="#7d8a97" stroke-width="5" fill="none"/>
+<g id="cc-valves"></g>
+<rect x="20" y="100" width="100" height="60" rx="6" fill="none" stroke="#0b6bcb" stroke-width="2"/><text x="70" y="126" text-anchor="middle" font-size="13" fill="currentColor">加壓源</text><text x="70" y="146" text-anchor="middle" font-size="11" fill="#7d8a97">≤0.84 bar/s</text>
+<text x="560" y="200" text-anchor="middle" font-size="12" fill="#7d8a97">10 個未做過其他試驗的樣品｜依正常使用方式連接｜監測外殼洩漏與下游洩漏量</text>
+<g font-size="12" fill="currentColor"><text x="300" y="72">∿ 熱風循環</text><text x="760" y="72">∿</text></g>
+</svg>
+<p class="note">示意圖。烘箱內的配管及洩漏量收集方式，標準未規定細節，由實驗室設計。</p>
+</section>
+
+<!-- 9 -->
+<section class="card" id="s9">
+<h2><span class="cl">18.101.4.1</span>→ Annex CC.1：一般用途熱塑性閥體</h2>
+<p>適用：熱塑性閥體，預定連接自來水主管，用途<b>不是</b>水龍頭／淋浴出水控制。</p>
+<div class="tw"><table>
+<tr><th>溫度標示</th><th>材料類型ᵃ</th><th>最高空氣溫度</th><th>試驗時間</th><th>延長時間（½）</th><th>總時數</th></tr>
+<tr><td>30 °C max.</td><td>Polyacetate resins（聚縮醛類）</td><td>60 °C</td><td>100 h</td><td>50 h</td><td>150 h</td></tr>
+<tr><td>30 °C max.</td><td>Stabilized polyamide（穩定化 PA）</td><td>60 °C</td><td>400 h</td><td>200 h</td><td>600 h（25 天）</td></tr>
+<tr><td>90 °C max.</td><td>Glass-fibre reinforced polyamide（玻纖 PA）</td><td>95 °C</td><td>600 h</td><td>300 h</td><td>900 h（37.5 天）</td></tr>
+</table></div>
+<p class="note">ᵃ 可使用能提供同等結果的其他材料。「延長時間」與「總時數」欄為依條文計算的值（另加最初 3 h 預置）。</p>
+<h3>時序圖（選擇材料）</h3>
+<div class="row"><label class="f" for="cc1-sel">材料</label><select id="cc1-sel" style="width:auto"><option value="0">聚縮醛 60 °C／100 h</option><option value="1">穩定化 PA 60 °C／400 h</option><option value="2" selected>玻纖 PA 95 °C／600 h</option></select></div>
+<svg id="cc1-svg" viewBox="0 0 900 250" aria-label="CC.1 壓力時序圖"></svg>
+<div class="grid2">
+<div class="box"><h4>程序</h4><ol>
+<li>10 個新樣品依正常使用方式接到供水系統，充滿水、<b>不加壓</b>，在烘箱中置放 3 h。</li>
+<li>以 <b>≤ 0.084 MPa/s（0.84 bar/s）</b>的速率升壓，且須在 <b>60 s 內</b>達到 <b>2.5 MPa ± 0.05 MPa（25 ± 0.5 bar）</b>。</li>
+<li>保持 Table CC.1 規定的時間。</li>
+<li>維持相同壓力與溫度，再延長<b>表列時間的一半</b>。</li></ol>
+<p class="note">升壓速率檢查：25 bar ÷ 0.84 bar/s ≈ 29.8 s，所以實際升壓時間約落在 30～60 s。</p></div>
+<div class="box"><h4>判定</h4><ul>
+<li>試驗期間：樣品<b>外殼不得漏水</b>；<b>下游洩漏 ≤ 10 cm³／24 h</b>。</li>
+<li>達到規定壓力後<b>第 1 分鐘內</b>有 1 個樣品失效，不列入計算。</li>
+<li>延長期間：<b>超過 3 個樣品失效</b>即判定不合格。</li></ul>
+<div class="warn" style="margin-top:6px">解讀提醒：條文沒有明確寫出主試驗期間（表列時間）可容許幾個失效；「超過 3 個」只明文適用延長期間。建議把主試驗期間視為不得有失效（第一分鐘的 1 個除外），並與 CB／NCB 確認。</div></div>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="card" id="s10">
+<h2><span class="cl">18.101.4.3</span>→ Annex CC.2：水龍頭／淋浴出水控制用熱塑性閥體</h2>
+<div class="grid2">
+<div class="box"><h4>程序</h4><ol>
+<li>10 個新樣品，充水不加壓，在烘箱中置放 3 h（空氣溫度維持在 Table CC.2 規定值 −5 °C 以內）。</li>
+<li>以 ≤ 0.84 bar/s 的速率，在 60 s 內升至 25 ± 0.5 bar。</li>
+<li>保持 <b>500 h</b>（約 20.8 天），<b>不需要</b>延長期間。</li></ol></div>
+<div class="box"><h4>判定</h4><ul>
+<li>外殼不得漏水；下游洩漏 ≤ 10 cm³／24 h。</li>
+<li>達壓後第 1 分鐘內 1 個樣品失效不列入計算。</li>
+<li>CC.2 沒有「超過 3 個失效」的條款 → 其餘任何失效即不合格（依條文字面）。</li></ul></div>
+</div>
+<div class="tw"><table><tr><th>最高水溫標示</th><th>空氣溫度ᵃ</th></tr><tr><td>Up to 30 °C</td><td>60 °C</td></tr><tr><td>65 °C</td><td>80 °C</td></tr><tr><td>90 °C</td><td>95 °C</td></tr></table></div>
+<p class="note">ᵃ 最高水溫標示介於 30～90 °C 之間時，空氣溫度可用線性內插計算。</p>
+<h3>Table CC.2 內插計算器</h3>
+<div class="row"><label class="f" for="cc2-t">最高水溫標示 (°C)</label><input type="number" id="cc2-t" value="75" min="0" max="90" step="1"><span>→ 烘箱空氣溫度 <span class="out" id="cc2-o">–</span>　允許範圍 <span class="out" id="cc2-r">–</span></span></div>
+<svg id="cc2-svg" viewBox="0 0 600 240" aria-label="Table CC.2 內插曲線"></svg>
+<p class="note">30 °C 以下一律用 60 °C；超過 90 °C 不在表內，計算器不提供數值。</p>
+</section>
+
+<!-- 11 -->
+<section class="card" id="s11">
+<h2>檢核表：實驗室執行重點</h2>
+<div class="tw"><table>
+<tr><th>測試</th><th>設備／條件重點</th><th>常見風險</th></tr>
+<tr><td>18.101.3.x（BB/EE）</td><td>泵 ≥ 100 l/min @10 bar；補償槽（BB ≥ 350 l／EE ≥ 100 l）；傳感器 0～16 bar、&gt; 200 Hz；高速記錄器；流量計；試驗管（BB 9 m／EE 5 m）</td><td>排氣不完全（氣泡會吸收水錘，使結果偏樂觀）；管徑選錯，使流速超過 2 m/s；記錄頻寬不足</td></tr>
+<tr><td>18.101.3.1</td><td>開啟狀態 1 bar → 關 → 20 s → 開</td><td>最低點落在 0 附近，傳感器零點漂移會影響判定</td></tr>
+<tr><td>18.101.3.2</td><td>開啟狀態 6 bar → 關 → 20 s → 開</td><td>與 BB 程序步驟對應不明確，需在作業程序中寫清楚</td></tr>
+<tr><td>18.101.3.3</td><td>關閉狀態 6 bar → 開 → 流量穩定 → 關；上限 9 bar</td><td>記錄器觸發點應設在關閉點（BB 程序 j）</td></tr>
+<tr><td>18.101.4.1／CC.1</td><td>熱風循環烘箱（60／95 °C，−5 °C 容差）；10 個樣品；25 bar 長期保壓；洩漏收集</td><td>升壓過快（&gt; 0.84 bar/s）；長時間維持壓力穩定；試驗期長達 900 h</td></tr>
+<tr><td>18.101.4.3／CC.2</td><td>同上，空氣溫度依 Table CC.2（可內插）；500 h</td><td>水溫標示與空氣溫度對應錯誤</td></tr>
+</table></div>
+</section>
+
+<footer>
+本頁為教學整理，內容摘述自 IEC 60730-2-8:2018+AMD1:2021 CSV（Ed 3.1）第 18.101.3、18.101.4 條及 Annex BB、CC、EE；Annex BB 回路圖為概念重繪，波形為示意，非實測資料。正式測試請依有效版本標準全文及 CB／NCB 的解讀執行（Ed 4 2025 條號已改為 20.101.x，請另行核對）。
+</footer>
+</div>
+
+<script>
+(function(){
+const R=document.getElementById('iec-root');const $=s=>R.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+/* ---- BB items ---- */
+const items=[
+[1,40,300,80,100,'1 容器','適當大小、裝滿水的容器（水源）。'],
+[2,180,340,60,40,'2 泵','容量至少 100 l/min，動壓 1 MPa（10 bar）。'],
+[3,225,395,60,26,'3 旁通閥','用於調壓；若泵可調速則非必要。'],
+[4,320,340,60,40,'4 止回閥','1¼ in 止回閥（Non-return valve）。'],
+[5,430,210,130,90,'5 補償槽','容量至少 350 l；以壓縮空氣加壓，液位維持約 75%。'],
+[6,440,175,40,28,'6 壓力表','監看容器壓力。'],
+[7,600,320,60,26,'7 減壓器','3/8 in pressure reducer；與 19 共同穩定系統。'],
+[10,370,215,50,28,'10 低液位控制','控制最低水位；依容器大小調整。'],
+[11,370,255,50,28,'11 高液位控制','控制最高水位；依容器大小調整。'],
+[12,90,260,60,28,'12 電磁閥','容量為泵 0.6 MPa 時容量的 25%，或採 25 l/min 流量調節器。'],
+[17,500,170,40,28,'17 空氣閥','½ in 空氣壓力閥，附止回閥；充填補償槽。'],
+[18,545,170,40,28,'18 洩氣閥','3/8 in bleeder valve。'],
+[19,670,320,50,26,'19 減壓閥','Reducing valve。'],
+[22,575,215,45,28,'22 安全閥','Safety valve。'],
+[13,640,100,50,30,'13 隔離閥','球閥或 clap valve，口徑與所用試驗管（9.1～9.7）相同。'],
+[8,840,225,50,30,'8 壓力傳感器','量程：大氣壓～1.6 MPa（16 bar）；自然頻率 > 200 Hz。安裝於樣品閥入口。'],
+[15,855,255,50,35,'15 樣品閥','受測水閥（sample valve），致動器接電脈衝產生器。'],
+[14,910,190,70,30,'14 記錄器','以圖形顯示傳感器處壓力隨時間的變化（march of pressure）。'],
+[20,720,345,55,30,'20 流量計','量測樣品閥在 0.6 MPa 下的流量，依此選擇試驗管。'],
+[21,700,390,60,26,'21 流量計供水管','最小 ¾ in（22 mm × 1 mm）。'],
+[16,260,250,90,30,'16.x 泵控制','16.1 壓力指示（實際值）；16.2 設定電位器（目標值）；16.3 變頻器或閘流體控制。以旁通閥 3 控制時不適用。'],
+[9,580,110,50,22,'9 試驗管','鋼管或附內襯銅管，壁厚 1.0～2.0 mm，長約 9 m；內徑須使閥全開、靜壓 0.6 MPa 時流速 ≤ 2 m/s；9.4 彎曲半徑 ≥ 300 mm。']
+];
+const g=$('#bb-items');
+items.forEach(([n,x,y,w,h,t,d])=>{
+ const gg=el('g',{class:'hot',tabindex:'0',role:'button','aria-label':t},g);
+ el('rect',{x,y,width:w,height:h,rx:5,fill:n===15?'rgba(214,58,47,.15)':n===5?'rgba(140,192,236,.45)':'rgba(127,127,127,.10)',stroke:'#7d8a97','stroke-width':1.5},gg);
+ const tx=el('text',{x:x+w/2,y:y+h/2+4,'text-anchor':'middle','font-size':'12'},gg);tx.textContent=String(n).replace(/^16$/,'16.x');
+ const show=()=>{g.querySelectorAll('.hot').forEach(e=>e.classList.remove('on'));gg.classList.add('on');$('#bb-info').innerHTML='<b>'+t+'</b>：'+d;};
+ gg.addEventListener('click',show);gg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});
+});
+
+/* ---- pipe calc ---- */
+const pipes=[['9.1','3/8 in',15,1],['9.2','1/2 in',18,1],['9.3','3/4 in',22,1],['9.4','1 in',28,1.5],['9.5','1 1/4 in',35,1.5],['9.6','1 1/2 in',42,1.5],['9.7','2 in',54,2]];
+function pipeCalc(){
+ let q=parseFloat($('#q-in').value);const tb=$('#pipe-tab tbody');tb.innerHTML='';
+ if(!isFinite(q)||q<=0){$('#q-msg').textContent='請輸入大於 0 的流量。';return;}
+ q=Math.min(q,5000);$('#q-msg').textContent='';
+ let first=null;
+ pipes.forEach(p=>{const id=p[2]-2*p[3];const v=(q/60000)/(Math.PI*Math.pow(id/1000,2)/4);const ok=v<=2;if(ok&&!first)first=p[0];
+  const tr=document.createElement('tr');tr.innerHTML='<td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[2]+' × '+p[3]+' mm</td><td>'+id.toFixed(0)+' mm</td><td class="out">'+v.toFixed(2)+' m/s</td><td>'+(ok?'<span class="pill pass">OK</span>':'<span class="pill fail">超過</span>')+'</td>';tb.appendChild(tr);tr.dataset.k=p[0];});
+ if(first){tb.querySelector('tr[data-k="'+first+'"] td:last-child').innerHTML+=' <b>← 建議（最小可用）</b>';}
+ else $('#q-msg').textContent='9.7（2 in）的流速仍超過 2 m/s，超出 BB 管表範圍。';
+}
+$('#q-in').addEventListener('input',pipeCalc);pipeCalc();
+
+/* ---- steps ---- */
+const stepNotes={prep:'準備階段：選管、接線（全部測試共用）。',t1:'對應 18.101.3.1（0.1 MPa）；記錄器由啟動點觸發。',t3:'對應 18.101.3.3（關閉狀態下 0.6 MPa，記錄器由關閉點觸發，判定 ≤ 0.9 MPa）。',all:'必要時重複整個 0.1 MPa ～ 0.6 MPa 流程。'};
+R.querySelectorAll('#bb-steps li').forEach(li=>{li.tabIndex=0;const f=()=>{R.querySelectorAll('#bb-steps li').forEach(x=>x.classList.remove('on'));li.classList.add('on');$('#step-note').textContent=stepNotes[li.dataset.t];};li.addEventListener('click',f);li.addEventListener('keydown',e=>{if(e.key==='Enter'){f();}});});
+
+/* ---- waveforms ---- */
+function wave(id,kind){
+ const s=$('#'+id);s.innerHTML='';
+ const W=900,H=260,L=60,Rr=20,T=20,B=40,pw=W-L-Rr,ph=H-T-B;
+ const cfg={w1:{p0:1,ymin:-1.5,ymax:3,ev:'open'},w2:{p0:6,ymin:-1.5,ymax:9,ev:'open'},w3:{p0:6,ymin:0,ymax:12,ev:'close'}}[id];
+ const X=t=>L+pw*t/100,Y=p=>T+ph*(1-(p-cfg.ymin)/(cfg.ymax-cfg.ymin));
+ const ink=css('--ink'),mut=css('--mut'),hi=css('--hi'),ok=css('--ok'),acc=css('--acc'),ln=css('--line');
+ for(let p=Math.ceil(cfg.ymin);p<=cfg.ymax;p+=(cfg.ymax-cfg.ymin>8?2:1)){el('line',{x1:L,x2:W-Rr,y1:Y(p),y2:Y(p),stroke:ln},s);const t=el('text',{x:L-6,y:Y(p)+4,'text-anchor':'end','font-size':11,fill:mut},s);t.textContent=p;}
+ const yl=el('text',{x:14,y:T+ph/2,'font-size':12,fill:mut,transform:'rotate(-90 14 '+(T+ph/2)+')','text-anchor':'middle'},s);yl.textContent='閥入口壓力 (bar)';
+ const xl=el('text',{x:L+pw/2,y:H-8,'font-size':12,fill:mut,'text-anchor':'middle'},s);xl.textContent='時間（示意，非比例）';
+ // limit line
+ const lim=cfg.ev==='open'?0:9;
+ el('line',{x1:L,x2:W-Rr,y1:Y(lim),y2:Y(lim),stroke:hi,'stroke-width':2,'stroke-dasharray':'7 5'},s);
+ const lt=el('text',{x:W-Rr-4,y:Y(lim)-6,'text-anchor':'end','font-size':12,fill:hi},s);lt.textContent=cfg.ev==='open'?'判定線：0 bar（不得為負）':'判定線：9 bar（不得超過）';
+ // build curve
+ const pts=[];const p0=cfg.p0;
+ if(cfg.ev==='open'){
+  // 18.101.3.1/.2: pressure adjusted with valve OPEN (flowing) = p0; closed static pressure is higher (stat)
+  const flow=p0, stat=p0*1.15;
+  for(let t=0;t<=100;t+=0.25){let p;
+   if(t<20)p=flow;
+   else if(t<55)p=stat+(flow-stat)*Math.exp(-(t-20)/2)+ (t<35?0.5*Math.exp(-(t-20)/5)*Math.sin((t-20)*2):0);
+   else if(t<60)p=stat;
+   else{const A=kind==='pass'?(id==='w1'?0.75:4.5):(id==='w1'?2.0:9.0);const d=Math.exp(-(t-60)/7);p=flow+(stat-flow)*Math.exp(-(t-60)/4)-A*d*Math.sin((t-60)*0.9+0.3)*(t-60<1.5?(t-60)/1.5:1);}
+   pts.push([t,p]);}
+  mark(20,'關閉');mark(60,'再開啟');
+  const br=el('text',{x:(X(20)+X(60))/2,y:T+14,'text-anchor':'middle','font-size':12,fill:acc},s);br.textContent='← 靜置 20 s →';
+  const st=el('text',{x:X(2),y:Y(p0)+16,'font-size':12,fill:mut},s);st.textContent='開啟（流動）狀態調至 '+p0+' bar';const st2=el('text',{x:X(24),y:Y(stat)-8,'font-size':11,fill:mut},s);st2.textContent='關閉後靜壓略高（示意）';
+ }else{
+  for(let t=0;t<=100;t+=0.25){let p;const flow=p0*0.85;
+   if(t<15)p=p0;else if(t<45)p=flow+(p0-flow)*Math.exp(-(t-15)/3);
+   else{const A=kind==='pass'?2.4:5.2;p=p0+A*Math.exp(-(t-45)/9)*Math.sin((t-45)*0.9)*(t-45<1.5?(t-45)/1.5:1)-(p0-flow)*Math.exp(-(t-45)/2)*0;}
+   pts.push([t,p]);}
+  mark(15,'開啟');mark(45,'關閉（觸發點）');
+  const br=el('text',{x:(X(15)+X(45))/2,y:T+14,'text-anchor':'middle','font-size':12,fill:acc},s);br.textContent='← 等流量穩定 →';
+  const st=el('text',{x:X(1),y:Y(p0)-8,'font-size':12,fill:mut},s);st.textContent='關閉狀態調至 6 bar';
+ }
+ el('path',{d:pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' '),fill:'none',stroke:acc,'stroke-width':2.2},s);
+ // extreme
+ let ex=pts[0];const after=pts.filter(q=>q[0]>=(cfg.ev==='open'?60:45));after.forEach(q=>{if(cfg.ev==='open'?q[1]<ex[1]||ex[0]<60:q[1]>ex[1]||ex[0]<45)ex=q;});
+ const bad=cfg.ev==='open'?ex[1]<0:ex[1]>9;
+ el('circle',{cx:X(ex[0]),cy:Y(ex[1]),r:5,fill:bad?hi:ok},s);
+ const et=el('text',{x:X(ex[0])+10,y:Y(ex[1])+(cfg.ev==='open'?16:-8),'font-size':12,'font-weight':700,fill:bad?hi:ok},s);
+ et.textContent=(cfg.ev==='open'?'最低 ':'最高 ')+ex[1].toFixed(1)+' bar → '+(bad?'不合格':'合格');
+ function mark(t,txt){el('line',{x1:X(t),x2:X(t),y1:T,y2:T+ph,stroke:mut,'stroke-dasharray':'3 4'},s);const a=el('text',{x:X(t)+3,y:T+ph-6,'font-size':11,fill:mut},s);a.textContent=txt;}
+}
+R.querySelectorAll('button[data-w]').forEach(b=>b.addEventListener('click',()=>{R.querySelectorAll('button[data-w="'+b.dataset.w+'"]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');wave(b.dataset.w,b.dataset.k);}));
+['w1','w2','w3'].forEach(w=>wave(w,'pass'));
+
+/* ---- CC valves ---- */
+const cv=$('#cc-valves');for(let i=0;i<10;i++){const x=290+i*56;el('line',{x1:x+20,y1:130,x2:x+20,y2:150,stroke:'#7d8a97','stroke-width':3},cv);el('rect',{x:x+6,y:150,width:28,height:24,rx:4,fill:'rgba(31,138,76,.25)',stroke:'#1f8a4c'},cv);const t=el('text',{x:x+20,y:167,'text-anchor':'middle','font-size':11,fill:'currentColor'},cv);t.textContent=i+1;}
+
+/* ---- CC1 timeline ---- */
+const mats=[[60,100],[60,400],[95,600]];
+function cc1(){
+ const [Ta,h]=mats[+$('#cc1-sel').value]||mats[2];const s=$('#cc1-svg');s.innerHTML='';
+ const W=900,H=250,L=60,Rr=20,T=30,B=50,pw=W-L-Rr,ph=H-T-B;
+ const segs=[['預置 3 h（充水不加壓）',3,0],['升壓 ≤60 s',0,1],['試驗期 '+h+' h',h,2],['延長 '+(h/2)+' h（½）',h/2,3]];
+ // visual widths
+ const wv=[0.12,0.06,0.52,0.30];let x=L;const mut=css('--mut'),acc=css('--acc'),hi=css('--hi'),ok=css('--ok'),ln=css('--line');
+ const Y=p=>T+ph*(1-p/30);
+ [0,10,20,25,30].forEach(p=>{el('line',{x1:L,x2:W-Rr,y1:Y(p),y2:Y(p),stroke:ln},s);const t=el('text',{x:L-6,y:Y(p)+4,'text-anchor':'end','font-size':11,fill:mut},s);t.textContent=p;});
+ const yl=el('text',{x:14,y:T+ph/2,'font-size':12,fill:mut,transform:'rotate(-90 14 '+(T+ph/2)+')','text-anchor':'middle'},s);yl.textContent='壓力 (bar)';
+ let d='M'+L+' '+Y(0);
+ segs.forEach((sg,i)=>{const w=pw*wv[i];const x2=x+w;
+  if(i===0)d+=' L'+x2+' '+Y(0);else if(i===1)d+=' L'+x2+' '+Y(25);else d+=' L'+x2+' '+Y(25);
+  el('rect',{x,y:T,width:w,height:ph,fill:i===3?'rgba(214,58,47,.07)':i===2?'rgba(31,138,76,.07)':'transparent'},s);
+  const t=el('text',{x:x+w/2,y:H-28,'text-anchor':'middle','font-size':11,fill:mut},s);t.textContent=sg[0];
+  el('line',{x1:x2,x2:x2,y1:T,y2:T+ph,stroke:ln,'stroke-dasharray':'3 4'},s);x=x2;});
+ el('path',{d,fill:'none',stroke:acc,'stroke-width':3},s);
+ const tt=el('text',{x:L+pw*0.45,y:Y(25)-10,'font-size':12,fill:acc},s);tt.textContent='25 ± 0.5 bar｜烘箱空氣 '+Ta+' °C（−5 °C 以內）';
+ const tot=el('text',{x:W-Rr,y:H-8,'text-anchor':'end','font-size':12,'font-weight':700,fill:css('--ink')},s);tot.textContent='加壓總時數 '+(h*1.5)+' h（≈ '+(h*1.5/24).toFixed(1)+' 天），另加 3 h 預置';
+ const n1=el('text',{x:L+pw*0.2,y:T+14,'font-size':11,fill:ok},s);n1.textContent='第 1 分鐘內 1 個失效不計';
+ const n2=el('text',{x:L+pw*0.72,y:T+14,'font-size':11,fill:hi},s);n2.textContent='延長期：>3 個失效 → 不合格';
+}
+$('#cc1-sel').addEventListener('change',cc1);cc1();
+
+/* ---- CC2 interp ---- */
+function interp(t){if(t<=30)return 60;if(t<=65)return 60+(t-30)*(20/35);if(t<=90)return 80+(t-65)*(15/25);return NaN;}
+function cc2(){
+ let t=parseFloat($('#cc2-t').value);const s=$('#cc2-svg');s.innerHTML='';
+ const W=600,H=240,L=50,Rr=20,T=15,B=40,pw=W-L-Rr,ph=H-T-B;const X=v=>L+pw*v/100,Y=v=>T+ph*(1-(v-50)/50);
+ const mut=css('--mut'),acc=css('--acc'),hi=css('--hi'),ln=css('--line');
+ [50,60,70,80,90,100].forEach(v=>{el('line',{x1:L,x2:W-Rr,y1:Y(v),y2:Y(v),stroke:ln},s);const a=el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:mut},s);a.textContent=v;});
+ [0,30,65,90].forEach(v=>{const a=el('text',{x:X(v),y:H-22,'text-anchor':'middle','font-size':11,fill:mut},s);a.textContent=v;});
+ const xl=el('text',{x:L+pw/2,y:H-4,'text-anchor':'middle','font-size':12,fill:mut},s);xl.textContent='最高水溫標示 (°C)';
+ const yl=el('text',{x:12,y:T+ph/2,'font-size':12,fill:mut,transform:'rotate(-90 12 '+(T+ph/2)+')','text-anchor':'middle'},s);yl.textContent='空氣溫度 (°C)';
+ el('path',{d:'M'+X(0)+' '+Y(60)+' L'+X(30)+' '+Y(60)+' L'+X(65)+' '+Y(80)+' L'+X(90)+' '+Y(95),fill:'none',stroke:acc,'stroke-width':3},s);
+ [[30,60],[65,80],[90,95]].forEach(([a,b])=>el('circle',{cx:X(a),cy:Y(b),r:4,fill:acc},s));
+ if(!isFinite(t)||t<0||t>90){$('#cc2-o').textContent='超出範圍';$('#cc2-r').textContent='請輸入 0～90 °C';return;}
+ const v=interp(t);$('#cc2-o').textContent=v.toFixed(1)+' °C';$('#cc2-r').textContent=(v-5).toFixed(1)+' ～ '+v.toFixed(1)+' °C';
+ el('circle',{cx:X(t),cy:Y(v),r:7,fill:hi},s);el('line',{x1:X(t),x2:X(t),y1:Y(v),y2:T+ph,stroke:hi,'stroke-dasharray':'4 4'},s);el('line',{x1:L,x2:X(t),y1:Y(v),y2:Y(v),stroke:hi,'stroke-dasharray':'4 4'},s);
+}
+$('#cc2-t').addEventListener('input',cc2);cc2();
+window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').addEventListener&&window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{['w1','w2','w3'].forEach(w=>{const b=R.querySelector('button[data-w="'+w+'"][aria-pressed="true"]');wave(w,b?b.dataset.k:'pass');});cc1();cc2();});
+})();
+</script>
+</body></html>
