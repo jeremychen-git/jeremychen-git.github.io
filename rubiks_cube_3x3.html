@@ -22,7 +22,7 @@ body{background:radial-gradient(1200px 800px at 50% 40%,var(--bg2),var(--bg1));c
   font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
   -webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,#stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ===== Stage ===== */
 #stage{position:fixed;inset:0;touch-action:none;perspective:var(--persp);perspective-origin:var(--cx) var(--cy);cursor:grab}
@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .cubie{position:absolute;width:var(--S);height:var(--S);left:calc(var(--S) / -2);top:calc(var(--S) / -2);transform-style:preserve-3d;will-change:transform}
 .face{position:absolute;inset:0;background:#0a0a0e;border-radius:calc(var(--S) * .09);
   backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.face i{display:block;width:88%;height:88%;border-radius:calc(var(--S) * .13);background:var(--c);
+.face i{display:block;position:relative;width:88%;height:88%;border-radius:calc(var(--S) * .13);background:var(--c);
   box-shadow:inset 0 calc(var(--S) * .07) calc(var(--S) * .12) rgba(255,255,255,.28), inset 0 calc(var(--S) * -.07) calc(var(--S) * .12) rgba(0,0,0,.22)}
 .face.inner{cursor:default}.face.inner i{display:none}
 .f0{transform:rotateY(90deg) translateZ(calc(var(--S) / 2))}
@@ -57,20 +57,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .stat small{font-size:11px;color:var(--muted)}
 .stat span{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px}
 .icons{display:flex;gap:6px}
-.ibtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--btn);cursor:pointer;display:grid;place-items:center;font-size:16px}
+.ibtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--btn);cursor:pointer;display:grid;place-items:center;font-size:15px;font-weight:700}
 .ibtn:hover{background:var(--btnh)}
 .ibtn.on{background:var(--accentBg);color:#fff;border-color:transparent}
 .ibtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* ===== Net (2D map) ===== */
+/* ===== Net ===== */
 #net{position:fixed;z-index:4;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 66px);
-  padding:8px;border-radius:14px;display:grid;grid-template-columns:repeat(4,auto);gap:3px;transition:opacity .2s}
-#net.hide{opacity:0;pointer-events:none}
+  padding:8px;border-radius:14px;display:grid;grid-template-columns:repeat(4,auto);gap:3px;transition:opacity .2s;--nc:12px}
+#net.hide{opacity:0;pointer-events:none;visibility:hidden}
 #net .nf{display:grid;grid-template-columns:repeat(3,var(--nc));gap:1px;padding:1px;background:#000;border-radius:3px;position:relative}
-#net .nf.empty{background:transparent}
 #net .nf b{width:var(--nc);height:var(--nc);border-radius:2px}
 #net .nf em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;color:rgba(0,0,0,.45);pointer-events:none}
-#net{--nc:12px}
 
 /* ===== Dock ===== */
 #dock{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));
@@ -100,7 +98,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:6px 10px;cursor:pointer;color:var(--muted);font-size:13px}
 .seg button.on{background:var(--accentBg);color:#fff}
-#grip{height:24px;margin:-6px 0 -2px;border:0;background:transparent;cursor:pointer;display:flex;justify-content:center;align-items:center;color:var(--muted);font-size:12px;gap:6px}
+#grip{height:24px;margin:-6px 0 -2px;border:0;background:transparent;cursor:pointer;display:flex;justify-content:center;align-items:center}
 #grip i{width:40px;height:4px;border-radius:2px;background:var(--line);display:block}
 
 /* ===== Overlays ===== */
@@ -117,18 +115,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tip .ic{font-size:22px;line-height:1}
 .tip b{display:block;margin-bottom:2px}
 .tip span{font-size:13px;color:var(--muted)}
-.keys{font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:14px}
+.keys{font-size:12.5px;color:var(--muted);line-height:1.8;margin:0 0 14px}
 kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:12px;text-align:center;color:var(--text);background:var(--btn)}
+.kbtoggle{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer}
+.kbtoggle input{width:18px;height:18px;accent-color:var(--accentBg)}
 .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:8;pointer-events:none;border-radius:2px;animation:fall linear forwards}
-body.cb .face i{position:relative}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+/* 色弱模式 */
 body.cb .face i::after{content:attr(data-l);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 calc(var(--S) * .34)/1 ui-monospace,Consolas,monospace;color:rgba(0,0,0,.68)}
 body.cb #net .nf b{display:flex;align-items:center;justify-content:center;font:700 calc(var(--nc) * .7)/1 ui-monospace,monospace;color:rgba(0,0,0,.7)}
 body.cb #net .nf b::after{content:attr(data-l)}
 body.cb #net .nf em{display:none}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.kbtoggle{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer}
-.kbtoggle input{width:18px;height:18px;accent-color:var(--accentBg)}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
 
 /* ===== Responsive ===== */
 @media (max-width:640px){
@@ -138,10 +136,11 @@ body.cb #net .nf em{display:none}
   .btn .lbl-long{display:none}
   #net{--nc:9px}
   .ibtn{width:40px;height:40px}
+  .icons{gap:4px}
 }
-@media (max-width:460px){ .btn{font-size:13px;gap:3px;padding:0 2px} .btn svg{width:15px;height:15px} .act{gap:5px} }
-@media (max-width:380px){ .icons .opt{display:none} .btn svg{display:none} }
-/* phone landscape: dock moves to right side */
+@media (max-width:460px){ .btn{font-size:13px;gap:3px;padding:0 2px} .btn svg{width:15px;height:15px} .act{gap:5px} #top{gap:6px} .stat{min-width:54px} }
+@media (max-width:400px){ #btnFull{display:none!important} .btn svg{display:none} }
+@media (max-width:340px){ .icons .opt{display:none} }
 @media (max-height:520px) and (orientation:landscape){
   #dock{left:auto;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));bottom:max(10px,env(safe-area-inset-bottom));
     transform:none;width:330px;overflow:auto}
@@ -175,17 +174,17 @@ body.cb #net .nf em{display:none}
   </div>
   <div class="icons">
     <button class="ibtn opt on" id="btnNet" type="button" title="展開圖 (N)" aria-label="顯示/隱藏展開圖" aria-pressed="true">
-      <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6"/><rect x="3" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><rect x="9" y="16" width="6" height="6"/></svg></button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6"/><rect x="3" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><rect x="9" y="16" width="6" height="6"/></svg></button>
     <button class="ibtn opt" id="btnCB" type="button" title="色弱模式：色塊顯示代號 (C)" aria-label="色弱模式：色塊顯示顏色代號" aria-pressed="false">Aa</button>
     <button class="ibtn" id="btnView" type="button" title="重設視角 (V)" aria-label="重設視角">
-      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
     <button class="ibtn opt" id="btnFull" type="button" title="全螢幕" aria-label="全螢幕">
-      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="ibtn" id="btnHelp" type="button" title="操作說明 (?)" aria-label="操作說明">?</button>
   </div>
 </header>
 
-<div id="net" class="glass" aria-label="六面展開圖"></div>
+<div id="net" class="glass" role="img" aria-label="六面展開圖"></div>
 
 <section id="dock" class="glass" aria-label="控制面板">
   <button id="grip" type="button" aria-label="收合控制面板" aria-expanded="true" aria-controls="dock"><i></i></button>
@@ -200,12 +199,12 @@ body.cb #net .nf em{display:none}
   <div class="pad" id="pad"></div>
   <div class="opts">
     <span>動畫速度 <span class="seg" id="speed" role="group" aria-label="動畫速度"><button type="button" data-v="300" aria-pressed="false">慢</button><button type="button" data-v="190" class="on" aria-pressed="true">中</button><button type="button" data-v="110" aria-pressed="false">快</button></span></span>
-    <span>拖曳方塊＝轉層　拖曳空白＝轉視角</span>
+    <span>拖曳方塊＝轉層　拖曳空白＝360° 轉視角</span>
   </div>
 </section>
 
 <div id="toast" class="glass" role="status" aria-live="polite"></div>
-<p id="srHelp" class="sr-only">拖曳色塊轉動該層，拖曳空白處旋轉視角。鍵盤：R L U D F B M E S X Y Z 轉動，加 Shift 為逆時針；Ctrl+Z 上一步、Ctrl+Y 下一步；方向鍵旋轉視角。目前六面顏色請參考展開圖。</p>
+<p id="srHelp" class="sr-only">拖曳色塊轉動該層，拖曳空白處可 360 度自由旋轉視角。鍵盤：R L U D F B M E S X Y Z 轉動，加 Shift 為逆時針；Ctrl+Z 上一步、Ctrl+Y 下一步；方向鍵旋轉視角，Q 與 W 側滾。目前六面顏色請參考展開圖。</p>
 <div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -214,11 +213,11 @@ body.cb #net .nf em{display:none}
     <p class="sub">手機、平板與筆電皆可直接操作。配色：白(上)、黃(下)、綠(前)、藍(後)、紅(右)、橘(左)。</p>
     <div class="tips">
       <div class="tip"><div class="ic">👆</div><div><b>拖曳方塊 → 轉動該層</b><span>按住任一色塊往想轉的方向滑動，方塊會即時跟手；放開後自動對齊 90°。</span></div></div>
-      <div class="tip"><div class="ic">🔄</div><div><b>拖曳空白處 → 旋轉視角</b><span>雙指捏合或滑鼠滾輪可縮放；右上「↺」一鍵回到預設視角。</span></div></div>
+      <div class="tip"><div class="ic">🔄</div><div><b>拖曳空白處 → 360° 自由旋轉視角</b><span>上下左右任意方向都可連續翻轉，沒有角度限制或死點。雙指捏合或滑鼠滾輪縮放；右上「↺」回到預設視角。</span></div></div>
       <div class="tip"><div class="ic">🎛️</div><div><b>按鈕轉動</b><span>R L U D F B（面）、M E S（中層）、x y z（整顆）。先按「′」切換為逆時針。</span></div></div>
     </div>
-    <div class="keys">鍵盤：<kbd>R</kbd><kbd>L</kbd><kbd>U</kbd><kbd>D</kbd><kbd>F</kbd><kbd>B</kbd><kbd>M</kbd><kbd>E</kbd><kbd>S</kbd><kbd>X</kbd><kbd>Y</kbd><kbd>Z</kbd> 轉動，加 <kbd>Shift</kbd> 為逆時針；
-      <kbd>Ctrl</kbd>+<kbd>Z</kbd> 上一步、<kbd>Ctrl</kbd>+<kbd>Y</kbd> 下一步；方向鍵旋轉視角；<kbd>V</kbd> 重設視角；<kbd>N</kbd> 展開圖；<kbd>?</kbd> 說明</div>
+    <p class="keys">鍵盤：<kbd>R</kbd><kbd>L</kbd><kbd>U</kbd><kbd>D</kbd><kbd>F</kbd><kbd>B</kbd><kbd>M</kbd><kbd>E</kbd><kbd>S</kbd><kbd>X</kbd><kbd>Y</kbd><kbd>Z</kbd> 轉動，加 <kbd>Shift</kbd> 為逆時針；
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> 上一步、<kbd>Ctrl</kbd>+<kbd>Y</kbd> 下一步；方向鍵旋轉視角、<kbd>Q</kbd>/<kbd>W</kbd> 側滾；<kbd>V</kbd> 重設視角；<kbd>N</kbd> 展開圖；<kbd>C</kbd> 色弱模式；<kbd>?</kbd> 說明</p>
     <label class="kbtoggle"><input type="checkbox" id="kbOn" checked> 啟用單鍵快捷鍵（關閉後仍可用 Ctrl+Z／Ctrl+Y）</label>
     <p class="keys">色弱模式代號：R 紅、O 橘、W 白、Y 黃、G 綠、B 藍</p>
     <button class="btn primary" id="btnStart" type="button" style="width:100%">開始玩</button>
@@ -232,13 +231,11 @@ const $ = s => document.querySelector(s);
 const root = document.documentElement;
 const stage = $('#stage'), cubeEl = $('#cube'), dock = $('#dock'), topBar = $('#top');
 
-/* ---------- 基本設定 ----------
- 座標系沿用 CSS：x 向右、y 向下、z 朝向觀看者。
- 面索引：0:+x(R 紅) 1:-x(L 橘) 2:-y(U 白) 3:+y(D 黃) 4:+z(F 綠) 5:-z(B 藍) */
+/* 座標系沿用 CSS：x 向右、y 向下、z 朝向觀看者。
+   面索引：0:+x(R 紅) 1:-x(L 橘) 2:-y(U 白) 3:+y(D 黃) 4:+z(F 綠) 5:-z(B 藍) */
 const FACE_N = [[1,0,0],[-1,0,0],[0,-1,0],[0,1,0],[0,0,1],[0,0,-1]];
 const FACE_COLOR = ['R','O','W','Y','G','B'];
 const CSSVAR = {R:'var(--cR)',O:'var(--cO)',W:'var(--cW)',Y:'var(--cY)',G:'var(--cG)',B:'var(--cB)'};
-// 轉動定義：axis、layers、cw = 順時針時的 90° 倍數符號
 const MOVES = {
   R:{axis:0,layers:[1],cw:1},  L:{axis:0,layers:[-1],cw:-1}, M:{axis:0,layers:[0],cw:-1},
   U:{axis:1,layers:[-1],cw:-1},D:{axis:1,layers:[1],cw:1},   E:{axis:1,layers:[0],cw:1},
@@ -263,6 +260,33 @@ const f6 = n => (Math.abs(n)<1e-9 ? 0 : +n.toFixed(6));
 const css = (R,t) => `matrix3d(${[R[0],R[3],R[6],0,R[1],R[4],R[7],0,R[2],R[5],R[8],0,t[0],t[1],t[2],1].map(f6).join(',')})`;
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
 
+/* ---------- 四元數：視角以四元數儲存，可 360° 任意翻轉、無萬向鎖與上下死點 ---------- */
+const qAxis = (axis, deg) => { const h = deg*Math.PI/360, s = Math.sin(h); const q=[Math.cos(h),0,0,0]; q[axis+1]=s; return q; };
+// 任意軸（單位向量）旋轉
+const qAxisVec = (v, deg) => { const h = deg*Math.PI/360, s = Math.sin(h); return [Math.cos(h), v[0]*s, v[1]*s, v[2]*s]; };
+const qAngle = (a,b) => 2*Math.acos(Math.min(1, Math.abs(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3])))*180/Math.PI;
+const qMul = (a,b) => [
+  a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],
+  a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
+  a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],
+  a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const qNorm = q => { const n=Math.hypot(q[0],q[1],q[2],q[3])||1; return q.map(v=>v/n); };
+function qMat(q){
+  const [w,x,y,z]=q;
+  return [1-2*(y*y+z*z), 2*(x*y-w*z),   2*(x*z+w*y),
+          2*(x*y+w*z),   1-2*(x*x+z*z), 2*(y*z-w*x),
+          2*(x*z-w*y),   2*(y*z+w*x),   1-2*(x*x+y*y)];
+}
+function qSlerp(a,b,t){
+  let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];
+  if (d<0){ b=b.map(v=>-v); d=-d; }                 // 走最短路徑
+  if (d>0.9995) return qNorm(a.map((v,i)=>v+(b[i]-v)*t));
+  const th=Math.acos(d), s=Math.sin(th), ka=Math.sin((1-t)*th)/s, kb=Math.sin(t*th)/s;
+  return a.map((v,i)=>v*ka+b[i]*kb);
+}
+// 以「螢幕座標軸」套用增量旋轉（左乘），任何姿態下拖曳方向都與畫面一致
+const rotateView = (axis, deg) => { viewQ = qNorm(qMul(qAxis(axis,deg), viewQ)); renderView(); };
+
 /* ---------- 建立 26 顆小方塊 ---------- */
 const cubies = [];
 for (let x=-1;x<=1;x++) for (let y=-1;y<=1;y++) for (let z=-1;z<=1;z++){
@@ -285,9 +309,9 @@ for (let x=-1;x<=1;x++) for (let y=-1;y<=1;y++) for (let z=-1;z<=1;z++){
 
 /* ---------- 狀態 ---------- */
 let S = 60, zoom = 1;
-const DEFAULT_VIEW = {rx:-28, ry:-38};
-let rx = DEFAULT_VIEW.rx, ry = DEFAULT_VIEW.ry, V = I3();
-let animating = false, dragging = null;
+const DEFAULT_Q = qNorm(qMul(qAxis(0,-28), qAxis(1,-38)));
+let viewQ = DEFAULT_Q.slice(), V = I3();
+let animating = false, dragging = null, viewAnim = 0;
 const queue = [];
 let history = [], redoStack = [];
 let speed = 190, primeMode = false;
@@ -299,16 +323,13 @@ function renderCubie(c, A){
   c.el.style.transform = A ? css(mul(A,c.O), app(A,t)) : css(c.O, t);
 }
 const renderAll = () => cubies.forEach(c=>renderCubie(c));
-function renderView(){
-  V = mul(rotMat(0,rx), rotMat(1,ry));
-  cubeEl.style.transform = css(V,[0,0,0]);
-}
+function renderView(){ V = qMat(viewQ); cubeEl.style.transform = css(V,[0,0,0]); }
 
-/* ---------- 版面配置：方塊置中於可用區域並盡量放大 ---------- */
+/* ---------- 版面配置 ---------- */
 function layout(){
   const W = innerWidth, H = innerHeight;
   const tb = topBar.getBoundingClientRect(), db = dock.getBoundingClientRect();
-  const side = db.height > H*0.7 && db.width < W*0.6;           // 橫向手機：面板在右側
+  const side = db.height > H*0.7 && db.width < W*0.6;
   let left=0, right=W, top=tb.bottom, bottom=H;
   if (side){ right = dock.classList.contains('collapsed') ? W-40 : db.left; top = Math.min(tb.bottom, 60); }
   else bottom = db.top;
@@ -318,8 +339,11 @@ function layout(){
   root.style.setProperty('--cx', (left+aw/2)+'px');
   root.style.setProperty('--cy', (top+ah/2)+'px');
   root.style.setProperty('--persp', (S*15)+'px');
-  if (!animating && !dragging) renderAll(); else renderAll();
+  renderAll();
+  // 拖曳轉層途中縮放時，保持該層的當前角度，不閃回
+  if (dragging && dragging.type==='layer'){ const A=rotMat(dragging.axis,dragging.ang); dragging.sel.forEach(c=>renderCubie(c,A)); }
 }
+function setZoom(z){ zoom=Math.min(1.6,Math.max(.55,z)); layout(); }
 
 /* ---------- 記法 ---------- */
 function notation(m){
@@ -354,8 +378,9 @@ function pump(){
   const m = queue.shift();
   if (!m){ afterIdle(); return; }
   const dur = reduceMotion.matches ? 0 : (m.fast ? 75 : speed) * (Math.abs(m.q)===2 ? 1.45 : 1);
-  animate(m.axis, m.layers, 0, m.q*90, dur, ()=>{ commit(m); m.layers.length&&renderAll(); pump(); });
+  animate(m.axis, m.layers, 0, m.q*90, dur, ()=>{ commit(m); renderAll(); pump(); });
 }
+let srMsg='';
 function afterIdle(){
   updateNet(); updateUI();
   const solved = isSolved();
@@ -366,7 +391,6 @@ function afterIdle(){
     toast(`🎉 完成！ ${moveCount} 步，用時 ${fmt(elapsed)}`, 3800); confetti();
   }
 }
-// 使用者轉動（按鈕／鍵盤／拖曳）
 function userMove(m, {animateIt=true, fromRedo=false}={}){
   const rec = {axis:m.axis, layers:m.layers, q:m.q, src:'user'};
   history.push(rec);
@@ -411,16 +435,17 @@ function autoSolve(){
   if (busy() || !history.length) return;
   for (let i=history.length-1;i>=0;i--){ const h=history[i]; queue.push({axis:h.axis, layers:h.layers, q:-h.q, fast:true}); }
   history=[]; redoStack=[]; moveCount=0;
-  if (timerState==='running'){ stopTick(); }
-  timerState='idle'; elapsed=0; drawTime();
+  stopTick(); timerState='idle'; elapsed=0; drawTime();
   toast('自動還原中…（反向重播全部轉動）', 1800); srMsg='已自動還原';
   pump(); updateUI();
 }
 function reset(){
   if (busy()) return;
-  cubies.forEach(c=>{ c.O=I3(); });
-  // 依原始顏色找回原位：原位 = 每個有色面的法向量
-  cubies.forEach(c=>{ const p=[0,0,0]; c.colors.forEach((col,f)=>{ if(col){ const n=FACE_N[f]; p[0]+=n[0];p[1]+=n[1];p[2]+=n[2]; } }); c.pos=p; });
+  cubies.forEach(c=>{
+    c.O=I3(); const p=[0,0,0];
+    c.colors.forEach((col,f)=>{ if(col){ const n=FACE_N[f]; p[0]+=n[0];p[1]+=n[1];p[2]+=n[2]; } });
+    c.pos=p;
+  });
   history=[]; redoStack=[]; moveCount=0; timerState='idle'; elapsed=0; stopTick(); drawTime();
   srMsg='已重置為完成狀態';
   renderAll(); afterIdle(); toast('已重置為完成狀態',1400);
@@ -438,15 +463,14 @@ function isSolved(){
 }
 
 /* ---------- 展開圖 ---------- */
-const NET = { // n=法向量, r=右方向, d=下方向（展開圖上的方向）
+const NET = {
   U:{n:[0,-1,0],r:[1,0,0],d:[0,0,1],g:[1,2]}, L:{n:[-1,0,0],r:[0,0,1],d:[0,1,0],g:[2,1]},
   F:{n:[0,0,1],r:[1,0,0],d:[0,1,0],g:[2,2]}, R:{n:[1,0,0],r:[0,0,-1],d:[0,1,0],g:[2,3]},
   B:{n:[0,0,-1],r:[-1,0,0],d:[0,1,0],g:[2,4]}, D:{n:[0,1,0],r:[1,0,0],d:[0,0,-1],g:[3,2]}
 };
-const netEl = $('#net'), netCells = {};
-netEl.setAttribute('role','img');
 const FACE_ZH={U:'上面',D:'下面',F:'前面',B:'後面',L:'左面',R:'右面'};
 const COLOR_ZH={R:'紅',O:'橘',W:'白',Y:'黃',G:'綠',B:'藍','?':'？'};
+const netEl = $('#net'), netCells = {};
 for (const k in NET){
   const f=document.createElement('div'); f.className='nf'; f.style.gridRow=NET[k].g[0]; f.style.gridColumn=NET[k].g[1];
   netCells[k]=[]; for (let i=0;i<9;i++){ const b=document.createElement('b'); f.appendChild(b); netCells[k].push(b); }
@@ -493,7 +517,7 @@ function setPrime(v){
   primeMode=v; primeBtn.classList.toggle('on',v); primeBtn.setAttribute('aria-pressed',String(v));
   PAD_ORDER.forEach(k=>{ padBtns[k].querySelector('span').textContent = k + (v?"'":''); padBtns[k].setAttribute('aria-label', padLabel(k,v)); });
 }
-function pulse(k){ const b=padBtns[k]; if(!b) return; b.animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:160}); }
+function pulse(k){ const b=padBtns[k]; if(!b||!b.animate) return; b.animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:160}); }
 
 function updateUI(){
   $('#moves').textContent=moveCount;
@@ -514,12 +538,11 @@ const fmt = ms => { const t=Math.floor(ms/100), m=Math.floor(t/600), s=Math.floo
 const drawTime = () => $('#time').textContent = fmt(timerState==='running' ? performance.now()-t0 : elapsed);
 function tick(){ drawTime(); if (timerState==='running') rafTimer=requestAnimationFrame(tick); }
 function stopTick(){ cancelAnimationFrame(rafTimer); }
-let srMsg='';
 function announce(msg){ const el=$('#sr'); el.textContent=''; setTimeout(()=>{ el.textContent=msg; },60); }
 let toastT=0;
 function toast(msg, ms=1800){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),ms); }
 function confetti(){
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (reduceMotion.matches) return;
   const cols=Object.values(CSSVAR);
   for (let i=0;i<70;i++){
     const s=document.createElement('i'); s.className='confetti';
@@ -529,26 +552,51 @@ function confetti(){
   }
 }
 
-/* ---------- 指標操作：拖曳轉層 / 拖曳轉視角 / 雙指縮放 ---------- */
+/* ---------- 指標操作 ---------- */
 const pointers = new Map();
-const proj = v => { const p=app(V,v); return [p[0],p[1]]; };   // 世界向量 → 螢幕方向（忽略透視）
+const proj = v => { const p=app(V,v); return [p[0],p[1]]; };
+// 視角靈敏度依螢幕尺寸調整：手機約 0.77°/px、筆電約 0.39°/px
+const viewSens = () => 300 / Math.max(320, Math.min(innerWidth, innerHeight));
+// 依拖曳向量算出單一旋轉軸（螢幕座標），一次套用，避免先 X 後 Y 的順序誤差
+function applyViewDelta(dx, dy){
+  const len = Math.hypot(dx, dy); if (len < 1e-6) return;
+  viewQ = qNorm(qMul(qAxisVec([-dy/len, dx/len, 0], len*viewSens()), viewQ));
+}
+// 每個畫面週期最多重畫一次視角
+let viewPending = [0,0], viewRaf = 0;
+function queueViewDelta(dx, dy){
+  viewPending[0]+=dx; viewPending[1]+=dy;
+  if (!viewRaf) viewRaf = requestAnimationFrame(()=>{ viewRaf=0; applyViewDelta(viewPending[0], viewPending[1]); viewPending=[0,0]; renderView(); });
+}
+function stopViewMotion(){ cancelAnimationFrame(viewAnim); viewAnim=0; }
+function startView(id,x,y){ dragging={type:'view', id, lx:x, ly:y, vx:0, vy:0, lt:performance.now()}; stage.classList.add('grabbing'); }
+// 放開後的慣性：速度每 16.7ms 乘 0.92 遞減
+function startInertia(vx, vy){
+  if (reduceMotion.matches || Math.hypot(vx,vy) < 0.15) return;   // px/ms，慢速放開不滑行
+  let last = performance.now();
+  const step = now => {
+    const dt = Math.min(50, now-last); last = now;
+    applyViewDelta(vx*dt, vy*dt); renderView();
+    const decay = Math.pow(0.92, dt/16.7); vx*=decay; vy*=decay;
+    viewAnim = Math.hypot(vx,vy) > 0.02 ? requestAnimationFrame(step) : 0;
+  };
+  viewAnim = requestAnimationFrame(step);
+}
 stage.addEventListener('pointerdown', e=>{
   if (e.button!==undefined && e.button>0) return;
+  stopViewMotion();   // 任何新的觸碰都立即停止慣性或復位動畫
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{ stage.setPointerCapture(e.pointerId); }catch(_){}
   if (pointers.size===2 && dragging && dragging.type!=='layer'){
     const [a,b]=[...pointers.values()];
-    dragging={type:'pinch', d0:Math.hypot(a.x-b.x,a.y-b.y), z0:zoom}; return;
+    dragging={type:'pinch', d0:Math.hypot(a.x-b.x,a.y-b.y)||1, z0:zoom}; return;
   }
   if (dragging) return;
   const face = e.target.closest && e.target.closest('.face');
-  const base = {id:e.pointerId, x0:e.clientX, y0:e.clientY, lx:e.clientX, ly:e.clientY};
   if (face && !face.classList.contains('inner') && !busy()){
     const c=cubies[+face.dataset.ci], f=+face.dataset.f;
-    dragging = Object.assign(base,{type:'pending', c, n:app(c.O,FACE_N[f]).map(Math.round)});
-  } else {
-    dragging = Object.assign(base,{type:'view'}); stage.classList.add('grabbing');
-  }
+    dragging = {type:'pending', id:e.pointerId, x0:e.clientX, y0:e.clientY, c, n:app(c.O,FACE_N[f]).map(Math.round)};
+  } else startView(e.pointerId, e.clientX, e.clientY);
 });
 stage.addEventListener('pointermove', e=>{
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -556,15 +604,19 @@ stage.addEventListener('pointermove', e=>{
   if (dragging.type==='pinch'){
     if (pointers.size<2) return;
     const [a,b]=[...pointers.values()];
-    zoom=Math.min(1.6,Math.max(.55, dragging.z0*Math.hypot(a.x-b.x,a.y-b.y)/dragging.d0)); layout(); return;
+    setZoom(dragging.z0*Math.hypot(a.x-b.x,a.y-b.y)/dragging.d0); return;
   }
   if (e.pointerId!==dragging.id) return;
-  const dx=e.clientX-dragging.x0, dy=e.clientY-dragging.y0;
   if (dragging.type==='view'){
-    ry += (e.clientX-dragging.lx)*0.4;
-    rx = Math.max(-88, Math.min(88, rx - (e.clientY-dragging.ly)*0.4));
-    dragging.lx=e.clientX; dragging.ly=e.clientY; renderView(); return;
+    const dx=e.clientX-dragging.lx, dy=e.clientY-dragging.ly;
+    dragging.lx=e.clientX; dragging.ly=e.clientY;
+    // 依拖曳方向繞螢幕軸旋轉，無角度上限，可連續翻轉 360°
+    const now=performance.now(), dt=Math.max(1, now-dragging.lt);
+    dragging.vx = dragging.vx*0.6 + (dx/dt)*0.4; dragging.vy = dragging.vy*0.6 + (dy/dt)*0.4;   // 平滑速度
+    dragging.lt = now;
+    queueViewDelta(dx, dy); return;
   }
+  const dx=e.clientX-dragging.x0, dy=e.clientY-dragging.y0;
   if (dragging.type==='pending'){
     if (Math.hypot(dx,dy)<8) return;
     const n=dragging.n, nAx=n.findIndex(v=>v!==0);
@@ -575,9 +627,9 @@ stage.addEventListener('pointermove', e=>{
       if (!best || score>best.score) best={score,t,u:[p[0]/len,p[1]/len]};
     }
     const w=cross(n,best.t), axis=w.findIndex(v=>v!==0);
-    dragging = {type:'layer', id:dragging.id, x0:dragging.x0, y0:dragging.y0, axis, sgn:w[axis],
-      layer:dragging.c.pos[axis], u:best.u, ang:0};
-    dragging.sel=cubies.filter(c=>c.pos[axis]===dragging.layer);
+    const layer=dragging.c.pos[axis];
+    dragging = {type:'layer', id:dragging.id, x0:dragging.x0, y0:dragging.y0, axis, sgn:w[axis], layer, u:best.u, ang:0,
+      sel:cubies.filter(c=>c.pos[axis]===layer)};
   }
   if (dragging.type==='layer'){
     const d = dx*dragging.u[0]+dy*dragging.u[1];
@@ -589,7 +641,12 @@ stage.addEventListener('pointermove', e=>{
 function endPointer(e){
   pointers.delete(e.pointerId);
   if (!dragging) return;
-  if (dragging.type==='pinch'){ if (pointers.size===0) dragging=null; return; }
+  if (dragging.type==='pinch'){
+    // 雙指縮放放開一指 → 剩下那指直接接續旋轉視角
+    if (pointers.size===1){ const [id,p]=[...pointers.entries()][0]; startView(id,p.x,p.y); }
+    else if (pointers.size===0) dragging=null;
+    return;
+  }
   if (e.pointerId!==dragging.id) return;
   stage.classList.remove('grabbing');
   const g=dragging;
@@ -598,18 +655,24 @@ function endPointer(e){
     if (q===0 && Math.abs(g.ang)>25) q=Math.sign(g.ang);
     q=Math.max(-2,Math.min(2,q));
     dragging=null;
-    animate(g.axis,[g.layer],g.ang,q*90, Math.min(220, 60+Math.abs(q*90-g.ang)*2.2), ()=>{
+    animate(g.axis,[g.layer],g.ang,q*90, reduceMotion.matches?0:Math.min(220, 60+Math.abs(q*90-g.ang)*2.2), ()=>{
       if (q!==0){ const m={axis:g.axis,layers:[g.layer],q}; commit(m); userMove(m,{animateIt:false}); }
       renderAll(); pump();
     });
     return;
   }
   dragging=null;
+  if (g.type==='view' && e.type==='pointerup' && performance.now()-g.lt < 80) startInertia(g.vx, g.vy);  // 停住再放開不滑行
 }
 stage.addEventListener('pointerup',endPointer);
 stage.addEventListener('pointercancel',endPointer);
 stage.addEventListener('lostpointercapture',e=>{ if(pointers.has(e.pointerId)) endPointer(e); });
-stage.addEventListener('wheel',e=>{ e.preventDefault(); zoom=Math.min(1.6,Math.max(.55, zoom*(e.deltaY>0?0.93:1.07))); layout(); },{passive:false});
+// 依滾動量連續縮放：觸控板輕滑不會暴衝；滑鼠一格約 ×0.86
+stage.addEventListener('wheel',e=>{
+  e.preventDefault(); stopViewMotion();
+  const k = e.deltaMode===1 ? 0.05 : e.deltaMode===2 ? 1 : 0.0015;
+  setZoom(zoom*Math.exp(-e.deltaY*k));
+},{passive:false});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- 按鈕與鍵盤 ---------- */
@@ -619,9 +682,19 @@ $('#btnRedo').onclick=redo;
 $('#btnSolve').onclick=autoSolve;
 $('#btnReset').onclick=reset;
 function resetView(){
-  const fr=rx, fy=ry, tr=DEFAULT_VIEW.rx, ty=DEFAULT_VIEW.ry + Math.round((ry-DEFAULT_VIEW.ry)/360)*360, zr=zoom, st=performance.now();
-  const step=now=>{ const k=Math.min(1,(now-st)/350), e=ease(k); rx=fr+(tr-fr)*e; ry=fy+(ty-fy)*e; zoom=zr+(1-zr)*e; renderView(); layout(); if(k<1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
+  stopViewMotion();
+  if (dragging && dragging.type==='view'){ dragging=null; stage.classList.remove('grabbing'); }   // 拖曳中按 V：結束拖曳，避免互搶
+  cancelAnimationFrame(viewRaf); viewRaf=0; viewPending=[0,0];
+  const fq=viewQ.slice(), zr=zoom, st=performance.now();
+  const deg=qAngle(fq,DEFAULT_Q);
+  const dur=reduceMotion.matches?0:Math.min(650, Math.max(220, 180+deg*2.2));   // 角度越大時間越長
+  const step=now=>{
+    const k=dur?Math.min(1,(now-st)/dur):1, e=(1-Math.cos(Math.PI*k))/2;   // 正弦緩動：峰值速度較低、起停柔和
+    viewQ=qSlerp(fq,DEFAULT_Q,e); renderView();
+    if (zr!==1) setZoom(zr+(1-zr)*e);            // 只有縮放改變時才重新排版
+    if (k<1) viewAnim=requestAnimationFrame(step);
+  };
+  viewAnim=requestAnimationFrame(step);
 }
 $('#btnView').onclick=resetView;
 const cbBtn=$('#btnCB');
@@ -650,37 +723,37 @@ $('#grip').onclick=()=>{ const c=dock.classList.toggle('collapsed'); const g=$('
 $('#speed').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
   speed=+b.dataset.v; [...$('#speed').children].forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',String(x===b)); }); });
 
+const MOVE_KEYS = new Set(['R','L','U','D','F','B','M','E','S','x','y','z']);
+const VIEW_KEYS = {ArrowLeft:[1,-15], ArrowRight:[1,15], ArrowUp:[0,15], ArrowDown:[0,-15]};
 addEventListener('keydown',e=>{
   if (!help.classList.contains('hide')){ if (e.key==='Escape'||(e.key==='Enter' && e.target.id!=='kbOn')) { closeHelp(); e.preventDefault(); } return; }
   const k=e.key;
   if ((e.ctrlKey||e.metaKey) && (k==='z'||k==='Z')){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
   if ((e.ctrlKey||e.metaKey) && (k==='y'||k==='Y')){ e.preventDefault(); redo(); return; }
   if (e.ctrlKey||e.metaKey||e.altKey) return;
+  if (VIEW_KEYS[k]){ e.preventDefault(); cancelAnimationFrame(viewAnim); rotateView(...VIEW_KEYS[k]); return; }
   if (!$('#kbOn').checked) return;
   if (k==='?'){ openHelp(); return; }
-  if (k==='ArrowLeft'){ ry-=15; renderView(); e.preventDefault(); return; }
-  if (k==='ArrowRight'){ ry+=15; renderView(); e.preventDefault(); return; }
-  if (k==='ArrowUp'){ rx=Math.max(-88,rx-15); renderView(); e.preventDefault(); return; }
-  if (k==='ArrowDown'){ rx=Math.min(88,rx+15); renderView(); e.preventDefault(); return; }
   const lower=k.toLowerCase();
+  if (lower==='q'){ rotateView(2,-15); return; }
+  if (lower==='w'){ rotateView(2,15); return; }
   if (lower==='v'){ resetView(); return; }
   if (lower==='n'){ toggleNet(); return; }
   if (lower==='c'){ toggleCB(); return; }
   if (k==="'"){ setPrime(!primeMode); return; }
-  const name = ['x','y','z'].includes(lower) ? lower : k.toUpperCase();
-  if ('RLUDFBMES'.includes(name) && name.length===1 || ['x','y','z'].includes(name)){
-    if (e.repeat) return; e.preventDefault(); doNamed(name, e.shiftKey !== primeMode);
-  }
+  const name = 'xyz'.includes(lower) && lower.length===1 ? lower : k.toUpperCase();
+  if (MOVE_KEYS.has(name)){ if (e.repeat) return; e.preventDefault(); doNamed(name, e.shiftKey !== primeMode); }
 });
 
 addEventListener('resize',layout);
 if (window.visualViewport) visualViewport.addEventListener('resize',layout);
 
 /* ---------- 啟動 ---------- */
-if (innerWidth<700 || innerHeight<520) toggleNet();   // 小螢幕預設隱藏展開圖，避免遮擋方塊
+if (innerWidth<700 || innerHeight<520) toggleNet();
 renderView(); layout(); updateNet(); updateUI();
 $('#btnStart').focus();
-window.__cube = {cubies, isSolved, getNetColors, doNamed, undo, redo, scramble, autoSolve, reset, busy, history:()=>history, notation, MOVES, commit};
+window.__cube = {cubies, isSolved, getNetColors, doNamed, undo, redo, scramble, autoSolve, reset, busy, history:()=>history, notation,
+  getQ:()=>viewQ.slice(), getV:()=>V.slice()};
 })();
 </script>
 </body>
