@@ -1740,7 +1740,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;
 #s11 .cdg .cap2,#s11 .diag .cap,#s20 .dg .cap,#s21 .anbox .cap{font-size:20px}
 </style>
 <style id="fn-revisions-css">
-html.fn-steady .slide *{animation-iteration-count:1!important}
+html:not(.fn-show-stars) .slide .hl{visibility:hidden!important;pointer-events:none!important}
 #nav .fn-motion[aria-pressed=true]{background:#612136;color:#fff}
 #s1 .photo .scan{display:none!important}
 #s1.active .photo img{animation:none;transform:none}
@@ -3501,11 +3501,37 @@ $$('button',list).forEach((button,i)=>{
  button.setAttribute('aria-label',title+'，第 '+n+' 頁');
 });
 $('#jumpBtn').textContent='☰ 章節／標題';
-const motion=make('button','fn-motion','閃');motion.type='button';motion.setAttribute('aria-label','減少閃動');
-motion.title='限制重複的 CSS 動效；不停止教學步驟播放';
+const motion=make('button','fn-motion','★');motion.type='button';
+motion.setAttribute('aria-label','停止閃動並顯示星號提示');
+motion.title='切換：停止閃動並顯示星號提示';
 const preference=matchMedia('(prefers-reduced-motion: reduce)');
-const setMotion=on=>{document.documentElement.classList.toggle('fn-steady',on);motion.setAttribute('aria-pressed',String(on));};
-setMotion(preference.matches);motion.addEventListener('click',()=>setMotion(motion.getAttribute('aria-pressed')!=='true'));
+const root=document.documentElement, pausedEffects=new Set();
+let hintMode=false, userSelectedMotion=false;
+function syncDecorativeMotion(){
+ const steady=root.classList.contains('fn-steady');
+ for(const effect of pausedEffects){
+  if(!steady && effect.playState==='paused') effect.play();
+  if(!steady || effect.playState==='idle') pausedEffects.delete(effect);
+ }
+ if(!steady) return;
+ for(const effect of document.getAnimations()){
+  const target=effect.effect?.target;
+  if(target?.closest?.('.slide.active') && effect.effect.getTiming().iterations===Infinity && (effect.playState==='running'||effect.pending)){
+   effect.pause();pausedEffects.add(effect);
+  }
+ }
+}
+function syncMotion(){
+ root.classList.toggle('fn-show-stars',hintMode);
+ root.classList.toggle('fn-steady',hintMode||(!userSelectedMotion&&preference.matches));
+ motion.setAttribute('aria-pressed',String(hintMode));
+ syncDecorativeMotion();
+}
+motion.addEventListener('click',()=>{userSelectedMotion=true;hintMode=!hintMode;syncMotion();});
+preference.addEventListener('change',syncMotion);
+document.addEventListener('slidechange',syncDecorativeMotion);
+document.addEventListener('animationstart',()=>{if(root.classList.contains('fn-steady')) syncDecorativeMotion();});
+syncMotion();
 $('#nav').insertBefore(motion,$('#nt'));
 const navLabel=()=>{const n=slides.findIndex(s=>s.classList.contains('active'));if(n<0)return;
  for(const [id,next] of [['prev',n-1],['next',n+1]]){const btn=$('#'+id),label=titles[next]||'已到邊界';btn.title=label;btn.setAttribute('aria-label',(id==='prev'?'上一頁：':'下一頁：')+label);}};
